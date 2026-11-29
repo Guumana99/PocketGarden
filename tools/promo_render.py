@@ -130,7 +130,8 @@ def caption_png(text, path, centre_y=CAPTION_CENTRE_Y, centre=(SAFE_LEFT + SAFE_
         f = font(size)
         stroke = max(5, size // 8)
         widest = max(draw.textbbox((0, 0), line, font=f, stroke_width=stroke)[2] - draw.textbbox((0, 0), line, font=f, stroke_width=stroke)[0] for line in lines)
-        if widest <= SAFE_RIGHT_LOW - SAFE_LEFT or size <= 40:
+        # A caption put in the middle of the width (caption_x) has no button column to keep clear of.
+        if widest <= (W - 2 * SAFE_LEFT if centre == W // 2 else SAFE_RIGHT_LOW - SAFE_LEFT) or size <= 40:
             break
         size -= 2
     gap = int(size * 0.28)
