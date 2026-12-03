@@ -1,0 +1,18 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+# 見せ場：いちごを端から収穫して、コインが次々出る寄り（3 秒）。巻き戻しはしない
+hook:
+  from: 1.3
+  seconds: 3.0
+  text: "いちご、全部収穫！"
+  label: false
+  text_top: 0.13
+  rewind: 0
+outro:
+  extra: "つづく／7日目は日曜"
+captions:
+  - { from: 0.0, to: 1.4, text: "6日目の昼、\nいちごが赤い" }
+  - { from: 1.4, to: 4.6, text: "端から収穫！" }
+  - { from: 4.8, to: 7.2, text: "収穫しても、\n株は残ります" }
+  - { from: 7.4, to: 11.2, text: "3時間後…\nまた実った！" }
+  - { from: 11.6, to: 16.5, text: "7日目、いちごの隣に\n何を置く？井戸？柵？" }

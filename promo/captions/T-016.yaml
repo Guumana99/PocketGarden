@@ -1,0 +1,18 @@
+bgm: パステルハウス.mp3
+bgm_start: 4.0
+# 見せ場：雪の中で白い花が列ごとに咲いていく寄り（3 秒）。巻き戻しはしない
+hook:
+  from: 7.2
+  seconds: 3.0
+  text: "冬の庭を、白だけにしたら…"
+  label: false
+  text_top: 0.13
+  rewind: 0
+outro:
+  extra: "次の色はコメントで決めます"
+captions:
+  - { from: 0.0, to: 2.0, text: "冬の庭を耕して" }
+  - { from: 2.1, to: 4.6, text: "白い花を植えます" }
+  - { from: 4.8, to: 6.4, text: "3日後…" }
+  - { from: 6.6, to: 10.2, text: "冬には、\n冬の花が咲きます" }
+  - { from: 12.6, to: 15.7, text: "次は何色の庭がいい？\n赤？むらさき？" }

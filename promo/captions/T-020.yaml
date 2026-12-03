@@ -1,0 +1,18 @@
+bgm: パステルハウス.mp3
+bgm_start: 4.0
+# 見せ場：ラベンダーが列ごとに波のように咲いていく（3 秒）。巻き戻しはしない
+hook:
+  from: 7.2
+  seconds: 3.0
+  text: "荒れ地が、こうなります"
+  label: false
+  text_top: 0.13
+  rewind: 0
+outro:
+  above: "配信まであと1週"
+captions:
+  - { from: 0.0, to: 2.0, text: "荒れ地を耕して" }
+  - { from: 2.1, to: 4.6, text: "ラベンダーを植えて" }
+  - { from: 4.8, to: 6.4, text: "1日後…" }
+  - { from: 6.6, to: 10.2, text: "列ごとに咲いていく" }
+  - { from: 12.6, to: 15.7, text: "どこに置きたい？\nベンチ？井戸？" }
