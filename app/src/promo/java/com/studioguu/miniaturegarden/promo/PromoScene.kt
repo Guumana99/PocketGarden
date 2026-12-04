@@ -49,6 +49,7 @@ import com.studioguu.miniaturegarden.ui.components.BareGround
 import com.studioguu.miniaturegarden.ui.components.GardenCanvas
 import com.studioguu.miniaturegarden.ui.effects.GardenBackdrop
 import com.studioguu.miniaturegarden.ui.effects.RainField
+import com.studioguu.miniaturegarden.ui.effects.SnowField
 import com.studioguu.miniaturegarden.domain.model.WeatherType
 import androidx.compose.ui.graphics.StrokeCap
 import com.studioguu.miniaturegarden.ui.render.GardenCamera
@@ -107,6 +108,14 @@ fun PromoScene(
                         strokeWidth = stroke,
                         cap = StrokeCap.Round,
                     )
+                }
+            }
+        }
+        // Snow falling, as the game's SnowOverlay draws it, from the recording's own clock.
+        if (scene.weather == WeatherType.SNOWY) {
+            Canvas(Modifier.fillMaxSize()) {
+                for (flake in SnowField.flakes(scene.nowMillis % 1_000_000L, size.width, size.height)) {
+                    drawCircle(Color.White.copy(alpha = flake.alpha), radius = flake.radius.dp.toPx(), center = Offset(flake.x, flake.y))
                 }
             }
         }

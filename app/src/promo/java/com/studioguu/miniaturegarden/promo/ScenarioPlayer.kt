@@ -351,7 +351,8 @@ class ScenarioPlayer(private val scenario: Scenario) {
             // float up as the game's do.
             is Reap -> plantAt(step.cell)?.let { plant ->
                 val species = PlantSpecies.forObjectId(plant.objectId)
-                harvests += Triple(step.at, species.harvestReward(plant.harvestCount).coins, plant)
+                // One done in `setup:` is over before the recording: no sum left floating at 0 s.
+                if (step.at >= 0.0) harvests += Triple(step.at, species.harvestReward(plant.harvestCount).coins, plant)
                 val inSeason = GardenItem.entries.firstOrNull { it.objectId == plant.objectId }?.isInSeason(season) != false
                 if (species.isRepeatable && inSeason) {
                     put(plant.copy(growthProgress = species.regrowFrom, harvestCount = plant.harvestCount + 1))

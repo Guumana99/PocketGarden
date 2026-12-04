@@ -1,0 +1,40 @@
+id: T-015
+name: diary_05
+title: ポケ庭日記 5日目（春はいちご。6 時間で実って、収穫してもまた実る）
+fps: 30
+seed: 115
+hook_from_end: 0
+start: { garden: new_game, season: spring_early, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true }
+# いちごは春の作物（トマトは夏）。6 時間で実り（3 時間で段階 2）、春のあいだは収穫しても株が残る
+setup:
+  # 4 日目（T-010）の花壇とベンチに、3 日目のミントとラベンダー（T-010 ではチューリップと重なって映っていなかった）。いちごの畝は花壇の右隣
+  - { plant: { crop: tulip, cells: [[1,6],[2,6],[3,6],[4,6],[5,6],[1,7],[2,7],[3,7],[4,7],[5,7],[1,8],[2,8],[4,8],[5,8],[1,9],[2,9],[3,9],[4,9],[5,9]], colours: [red, pink, yellow] } }
+  - { grow: { area: [1,6,5,9], to_stage: 3 } }
+  - { place: { item: deco_bench, at: [3,8], flip: true } }
+  - { plant: { crop: lavender, cells: [[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5],[8,5],[6,6],[7,6]] } }
+  - { grow: { area: [1,5,8,6], to_stage: 3 } }
+  - { plant: { crop: mint, cells: [[8,6],[8,7],[8,8],[8,9],[9,6],[9,7],[9,8],[9,9],[1,10],[2,10],[3,10],[4,10],[5,10],[6,10],[7,10],[8,10],[9,10],[6,9],[7,9]] } }
+  - { grow: { area: [1,6,9,10], to_stage: 3 } }
+camera: { zoom: 4.2, center: [5.2,8.2,0.2] }
+timeline:
+  - { at: 0.0,  day_label: "ポケ庭日記 5日目\n春のはじめ・朝" }
+  - { at: 1.2,  camera: { zoom: 8, center: [6.5,7.5,0.2], over: 1.0 } }
+  # 畝を 1 マスずつ作って、いちごを 1 株ずつ植える
+  - { at: 2.4,  till: { cells: [[6,7],[7,7],[6,8],[7,8]], over: 1.6, ridged: true } }
+  - { at: 4.5,  plant: { crop: strawberry, cells: [[6,7],[7,7],[6,8],[7,8]], over: 2.4 } }
+  - { at: 6.8,  time_of_day: { to: 10.5, over: 0.8 } }
+  - { at: 7.0,  day_label: "ポケ庭日記 5日目\n3時間後" }
+  - { at: 7.4,  grow: { cells: [[6,8],[6,7],[7,8],[7,7]], to_stage: 2, over: 0.8 } }
+  - { at: 8.8,  time_of_day: { to: 13.5, over: 0.8 } }
+  - { at: 9.0,  day_label: "ポケ庭日記 5日目\n6時間後" }
+  # 株ごとに少しずらして実る（冒頭の見せ場：9.9〜12.9 秒。ゆっくり寄りながら）
+  - { at: 8.6,  camera: { zoom: max, center: [6.5,7.5,0.2], over: 4.4 } }
+  - { at: 9.3,  grow: { cells: [[6,8]], to_stage: 3 } }
+  - { at: 9.8,  grow: { cells: [[7,7]], to_stage: 3 } }
+  - { at: 10.5, grow: { cells: [[6,7]], to_stage: 3 } }
+  - { at: 11.2, grow: { cells: [[7,8]], to_stage: 3 } }
+  - { at: 13.2, harvest: { cells: [[7,8]] } }
+  - { at: 15.2, camera: { zoom: 4.0, center: [5.2,8.2,0.2], over: 1.5 } }
+  - { at: 18.4, end: true }
+bgm: Cat_life.mp3
+bgm_start: 0.3

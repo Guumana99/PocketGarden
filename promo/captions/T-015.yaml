@@ -1,0 +1,20 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+# 見せ場：寄った画面で、いちごが株ごとに赤く実っていく 3 秒。巻き戻しはしない
+hook:
+  from: 9.9
+  seconds: 3.0
+  text: "いちご、実った！"
+  label: false
+  text_top: 0.13
+  rewind: 0
+  punch: { at: [540, 1010], scale: 1.3 }   # いちごを主役の大きさに（手前のミントを少し切る）
+outro:
+  extra: "つづく／6日目は水曜"
+captions:
+  - { from: 0.0,  to: 3.6,  text: "5日目は\nいちごを植えます" }
+  - { from: 3.8,  to: 6.8,  text: "トマトは夏の野菜\nなので、春はいちご" }
+  - { from: 7.0,  to: 8.8,  text: "3時間後…" }
+  - { from: 9.0,  to: 12.8, text: "6時間後…" }
+  - { from: 13.0, to: 15.2, text: "収穫しても、\nまた実ります" }
+  - { from: 15.4, to: 18.4, text: "いちごの隣に、何を置く？\n井戸？柵？" }
