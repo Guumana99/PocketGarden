@@ -36,8 +36,8 @@ timeline:
   - { at: 8.10, grow: { area: [7,2,7,9], to_stage: 3, over: 0.6 } }
   - { at: 8.55, grow: { area: [8,2,8,9], to_stage: 3, over: 0.6 } }
   # 引きで全体を見せて、ゆっくり
-  - { at: 10.2, camera: { zoom: 1.9, center: [5.5,6.0], over: 1.6 } }
-  - { at: 11.8, camera: { zoom: 2.2, center: [5.5,6.0], over: 3.9 } }
+  - { at: 10.9, camera: { zoom: 1.9, center: [5.5,6.0], over: 1.6 } }
+  - { at: 12.5, camera: { zoom: 2.2, center: [5.5,6.0], over: 3.2 } }
   - { at: 15.7, end: true }
 bgm: パステルハウス.mp3
 bgm_start: 4.0

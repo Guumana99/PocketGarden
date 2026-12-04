@@ -2,7 +2,7 @@ bgm: パステルハウス.mp3
 bgm_start: 4.0
 # 見せ場：雪の中で白い花が列ごとに咲いていく寄り（3 秒）。巻き戻しはしない
 hook:
-  from: 7.2
+  from: 7.8
   seconds: 3.0
   text: "冬の庭を、白だけにしたら…"
   label: false

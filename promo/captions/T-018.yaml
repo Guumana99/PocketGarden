@@ -8,6 +8,8 @@ hook:
   label: false
   text_top: 0.13
   rewind: 0
+punch:
+  - { from: 8.6, to: 30.0, at: [540, 960], scale: 2.2, ramp: 0.9 }
 outro:
   extra: "次のお客さんは来週\nフォローで見逃さない"
 captions:

@@ -2,7 +2,7 @@ bgm: パステルハウス.mp3
 bgm_start: 4.0
 # 見せ場：ラベンダーが列ごとに波のように咲いていく（3 秒）。巻き戻しはしない
 hook:
-  from: 7.2
+  from: 7.8
   seconds: 3.0
   text: "荒れ地が、こうなります"
   label: false
