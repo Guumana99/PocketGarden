@@ -1,0 +1,20 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+# 見せ場：作物の株が並ぶ中くらいの寄り。てんとうむしは 0.0 秒からいる（3 秒）。巻き戻しはしない
+hook:
+  from: 3.1
+  seconds: 3.0
+  text: "この中に、小さなお客さん\nどこにいる？"
+  label: false
+  text_top: 0.13
+  rewind: 0
+punch:
+  - { from: 8.6, to: 30.0, at: [540, 960], scale: 2.2, ramp: 0.9 }
+outro:
+  extra: "次のお客さんは来週\nフォローで見逃さない"
+captions:
+  - { from: 0.0, to: 3.0, text: "芝と作物の庭に…" }
+  - { from: 3.2, to: 7.6, text: "どこにいるか\n分かる？" }
+  - { from: 9.0, to: 10.8, text: "答えは…ここ！" }
+  - { from: 11.0, to: 12.6, text: "芝があると、\n来てくれます" }
+  - { from: 12.7, to: 14.0, text: "見つけられた？" }

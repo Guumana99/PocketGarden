@@ -68,6 +68,8 @@ class ScenarioPlayer(private val scenario: Scenario) {
 
     /** Hour of day, as (from seconds, to seconds, from hour, to hour). */
     private val hours = mutableListOf<HourMove>()
+    /** Cells a visitor sits on a crop of (declared before `init`, which fills it). */
+    private val hostCells = HashSet<GridCell>()
     /** `label_opacity` moves (declared before `init`, which fills it). */
     private val labelDims = mutableListOf<HourMove>()
     private data class HourMove(val at: Double, val over: Double, val to: Float)
@@ -228,7 +230,7 @@ class ScenarioPlayer(private val scenario: Scenario) {
                 val comes = baseMillis + ((cue.at + i * STAGGER_SECONDS) * 1000).roundToLong()
                 CreatureVisit(rule, cell, host = null, arrivesAt = comes, leavesAt = comes + stayMillis, variant = variant)
             } else {
-                CreatureVisit(rule, cell, host = roofAt(creature, cell, cue.at), arrivesAt = arrives, leavesAt = arrives + travelIn + travelOut + stayMillis + SETTLE_MILLIS, variant = variant)
+                CreatureVisit(rule, cell, host = roofAt(creature, cell, cue.at) ?: cropAt(creature, cell, cue.at), arrivesAt = arrives, leavesAt = arrives + travelIn + travelOut + stayMillis + SETTLE_MILLIS, variant = variant)
             }
             visits += visit
             if (!roam) directions[visit] = CreatureDirection(perches = if (landOn.isEmpty()) emptyList() else listOf(cell), fromAngle = angle, stayMillis = stayMillis, fromCells = fromCells)
@@ -246,6 +248,21 @@ class ScenarioPlayer(private val scenario: Scenario) {
             step.at <= at && step.obj.objectId in ROOFED && cell in step.obj.occupiedCells()
         }?.obj
     }
+
+    /**
+     * The crop on [cell] when the ladybird is sent there: the game gives it that plant to sit on
+     * (VisitPlacement.ON_ANCHOR), without which it would walk about on the ground. The plant gets a
+     * name of its own here ([hostId]), so that the visit can point at it before it is sown.
+     */
+    private fun cropAt(creature: Creature, cell: GridCell, at: Double): GridObject? {
+        if (creature != Creature.LADYBUG) return null
+        // What `setup:` sows is there from the start, however early the visit begins.
+        val sown = steps.filterIsInstance<Sow>().lastOrNull { it.cell == cell && it.at <= maxOf(at, 0.0) } ?: return null
+        hostCells += cell
+        return GridObject(instanceId = hostId(cell), gridX = cell.x, gridY = cell.y, objectId = sown.species.objectId, lastUpdatedTimestamp = baseMillis)
+    }
+
+    private fun hostId(cell: GridCell) = "promo_host_${cell.x}_${cell.y}"
 
     // --- The garden as the timeline goes ---
 
@@ -331,7 +348,7 @@ class ScenarioPlayer(private val scenario: Scenario) {
                 if (soilAt(step.cell) == null) put(soil(step.cell, ridged = step.species.ground != PlantGround.FLOWER_BED))
                 broken -= step.cell
                 put(GridObject(
-                    instanceId = "promo_plant_${serial++}", gridX = step.cell.x, gridY = step.cell.y, objectId = step.species.objectId,
+                    instanceId = if (step.cell in hostCells) hostId(step.cell) else "promo_plant_${serial++}", gridX = step.cell.x, gridY = step.cell.y, objectId = step.species.objectId,
                     growthProgress = 0f, lastUpdatedTimestamp = baseMillis, bloomColour = step.colour,
                     moistureLevel = if (step.dry) DRY_MOISTURE else 1f,
                     status = if (step.dry) PlantStatus.THIRSTY else PlantStatus.HEALTHY,
