@@ -69,6 +69,18 @@ class GardenToastState {
         while (waiting.size > MAX_WAITING) waiting.removeAt(0)
     }
 
+    /** Puts [text] up at once, in place of the message on show and of any waiting (the shop's way). */
+    fun replace(text: String) {
+        waiting.clear()
+        current = nextId++ to text
+    }
+
+    /** Takes every message down. */
+    fun clear() {
+        waiting.clear()
+        current = null
+    }
+
     /** Takes the message with this id down, unless a newer one has replaced it already. */
     fun dismiss(id: Long) {
         if (current?.first == id) current = null

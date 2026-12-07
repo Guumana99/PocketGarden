@@ -57,6 +57,7 @@
 | 生き物の来訪・組み合わせ表 | `CreatureVisitTest` |
 | ことりの移り歩き（FB1125：15〜40 秒ごとに柵の上・別の止まり場所・地面へ。`planBirdTour`） | `BirdTourTest`（＋`CreatureMotionTest` の金型 `GOLDEN_PRINTS`） |
 | 持ち物の枠を買って増やす（FB1125：`BagExpansion`、1 枠 99 個） | `BagExpansionTest` `BagShelfTest`（工房の棚の 1 マス）（＋`ConstructionTest` `StoreObjectTest` `GardenActionUseCasesTest`） |
+| お店のメッセージの消え方（下の札は 4 秒、ポップアップと同時に出さない：`CounterLine`） | `CounterLineTest` `FieldFeedbackTest` `PolishTest` |
 | 生き物の動き（経路・入れないマス・ポン・飛来）、止まる場所（`CreaturePerches` `PlantTops`）・描く順、`CreatureSprites`、生き物の絵（`creatures_0.png`） | `CreatureMotionTest` `CodeArtTest` `AssetLedgerTest` |
 | FB1114：白うさぎを呼ぶ・苔の育ち（`MossPatches`、DB v22）・作物の縮み・コテージの雪 | `Fb1114Test`（＋`CreatureCallTest` `MigrationSchemaTest` `CalculateOfflineProgressUseCaseTest` `EdgeSnowTest` `SnowCoverTest` `CropScaleTest`） |
 | 自然メモの記録・DB（v8 の SQL とスキーマの一致） | `NatureNotesTest` |

@@ -10,7 +10,7 @@ import com.studioguu.miniaturegarden.domain.model.VisitRule
 import com.studioguu.miniaturegarden.ui.debug.Showcase
 import com.studioguu.miniaturegarden.ui.debug.adsOr
 import com.studioguu.miniaturegarden.ui.post.LetterFit
-import com.studioguu.miniaturegarden.ui.shop.BONUS_NOTICE_MILLIS
+import com.studioguu.miniaturegarden.ui.shop.COUNTER_MESSAGE_MILLIS
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,11 +52,11 @@ class FieldFeedbackTest {
 
     @Test
     fun `how a bonus went stays long enough to be read, then goes by itself`() {
-        assertEquals(4_000L, BONUS_NOTICE_MILLIS)
+        assertEquals(4_000L, COUNTER_MESSAGE_MILLIS)
         val model = source("ui/shop/ShopViewModel.kt")
         val claim = model.substringAfter("fun claimBonus(").substringBefore("fun buy(")
-        assertFalse(claim.contains("_notice.value = ShopNotice"))
-        assertTrue(claim.contains("_notice.compareAndSet(notice, null)"))
+        // Said through the counter's line, which takes it down again (CounterLineTest).
+        assertTrue(claim.contains("counter.say("))
     }
 
     @Test
