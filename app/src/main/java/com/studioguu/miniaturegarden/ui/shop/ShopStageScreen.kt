@@ -172,7 +172,13 @@ fun ShopStageScreen(
     val toast = remember { GardenToastState() }
     val bonusRest = stringResource(if (bonusRemaining <= 0) R.string.msg_bonus_used else R.string.msg_reward_unavailable)
     val adComing = stringResource(R.string.msg_reward_loading)
-    val offerBonus = { if (ads == AdAvailability.READY) confirmBonus = true else toast.show(adComing) }
+    // One message at a time: a plaque takes the counter's line down, and the line takes the plaque down.
+    val say = { text: String ->
+        viewModel.clearFeedback()
+        toast.replace(text)
+    }
+    LaunchedEffect(notice, feedback) { if (notice != null || feedback != null) toast.clear() }
+    val offerBonus = { if (ads == AdAvailability.READY) confirmBonus = true else say(adComing) }
     val expandForLevel = stringResource(R.string.msg_expand_level)
     val expandForCoins = stringResource(R.string.msg_expand_coins)
     val atMax = stringResource(R.string.msg_garden_at_max_size)
@@ -207,7 +213,7 @@ fun ShopStageScreen(
         bag = bag,
         onBag = { confirmBag = true },
         onBagResting = { check ->
-            toast.show(
+            say(
                 when (check) {
                     ExpansionCheck.NEEDS_LEVEL -> bagForLevel
                     ExpansionCheck.AT_MAX_SIZE -> bagAtMax
@@ -217,7 +223,7 @@ fun ShopStageScreen(
         },
         onExpand = { confirmExpand = true },
         onExpandResting = { check ->
-            toast.show(
+            say(
                 when (check) {
                     ExpansionCheck.NEEDS_LEVEL -> expandForLevel
                     ExpansionCheck.AT_MAX_SIZE -> atMax
@@ -233,9 +239,9 @@ fun ShopStageScreen(
         // The first steps' seed is free, whatever is in the purse.
         onBuy = { item -> if (guiding || coins >= item.price) viewModel.buy(item) else shortFor = item.price },
         onBonus = offerBonus,
-        onBonusResting = { toast.show(bonusRest) },
+        onBonusResting = { say(bonusRest) },
         // The purse at the top right offers the same bonus, through the same confirmation (#fb-1113 11).
-        onCoinTap = { if (bonusAvailable) offerBonus() else toast.show(bonusRest) },
+        onCoinTap = { if (bonusAvailable) offerBonus() else say(bonusRest) },
         onLeave = leave,
         modifier = modifier,
     )

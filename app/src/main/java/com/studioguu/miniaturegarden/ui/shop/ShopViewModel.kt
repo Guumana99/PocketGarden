@@ -40,7 +40,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,9 +48,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
-/** How long the outcome of a bonus stays at the counter before it fades. */
-const val BONUS_NOTICE_MILLIS = 4_000L
 
 /** A line of text shown inside the shop; [good] decides its colour. */
 data class ShopNotice(@param:StringRes val message: Int, val argument: Int? = null, val good: Boolean = false) {
@@ -173,8 +169,8 @@ class ShopViewModel @Inject constructor(
         clearFeedback()
     }
 
-    private val _feedback = MutableStateFlow<PurchaseFeedback?>(null)
-    val feedback: StateFlow<PurchaseFeedback?> = _feedback.asStateFlow()
+    private val counter = CounterLine(viewModelScope)
+    val feedback: StateFlow<PurchaseFeedback?> = counter.feedback
 
     /** Coin bonuses still available today. Worked out afresh every minute, for a day that ends with the shop open. */
     val bonusRemaining: StateFlow<Int> = combine(rewardLimits.usage, everyMinute()) { usage, _ -> usage.remaining(RewardType.COIN_BONUS, todayEpochDay()) }
@@ -182,18 +178,15 @@ class ShopViewModel @Inject constructor(
 
     val ads: StateFlow<AdAvailability> = rewardedAds.availability(AdSlot.COIN)
 
-    private val _notice = MutableStateFlow<ShopNotice?>(null)
-
-    /** Outcome of the latest bonus claim; shown in place of the purchase message. */
-    val notice: StateFlow<ShopNotice?> = _notice.asStateFlow()
+    /** Outcome of the latest bonus claim or workshop order; shown in place of the purchase message. */
+    val notice: StateFlow<ShopNotice?> = counter.notice
 
     /**
      * Shows the ad and, only if it is watched to the end, pays the coin bonus. The coins are
      * paid as soon as the reward is earned; the message waits until the ad has closed.
      */
     fun claimBonus(activity: Activity) {
-        _feedback.value = null
-        _notice.value = null
+        clearFeedback()
         var grant: Deferred<CoinBonus>? = null
         rewardedAds.show(
             AdSlot.COIN,
@@ -205,42 +198,33 @@ class ShopViewModel @Inject constructor(
                         val bonus = grant?.await()
                         val granted = bonus?.result == RewardResult.GRANTED
                         if (granted) audio.play(SoundEffect.COIN)
-                        sayForAWhile(if (granted) ShopNotice(R.string.msg_bonus_done, bonus?.coins, good = true) else ShopNotice(R.string.msg_reward_limit))
+                        counter.say(if (granted) ShopNotice(R.string.msg_bonus_done, bonus?.coins, good = true) else ShopNotice(R.string.msg_reward_limit))
                     }
-                    RewardedAdResult.CANCELLED -> sayForAWhile(ShopNotice(R.string.msg_reward_cancelled))
-                    RewardedAdResult.UNAVAILABLE -> sayForAWhile(ShopNotice(R.string.msg_reward_unavailable))
+                    RewardedAdResult.CANCELLED -> counter.say(ShopNotice(R.string.msg_reward_cancelled))
+                    RewardedAdResult.UNAVAILABLE -> counter.say(ShopNotice(R.string.msg_reward_unavailable))
                 }
             },
         )
     }
 
-    /** Says how a claim went, long enough to be read; anything said after it stands. */
-    private fun sayForAWhile(notice: ShopNotice) {
-        _notice.value = notice
-        viewModelScope.launch {
-            delay(BONUS_NOTICE_MILLIS)
-            _notice.compareAndSet(notice, null)
-        }
-    }
-
     fun buy(item: GardenItem) {
-        _notice.value = null
+        clearFeedback()
         viewModelScope.launch {
             val result = purchaseItem(item).also { if (it == ActionResult.SUCCESS) followTutorial() }
             // Another tap on the first steps' seed, which has been handed over: nothing to say.
             if (result == ActionResult.NOT_THIS_STEP) return@launch
             audio.play(if (result == ActionResult.SUCCESS) SoundEffect.COIN else SoundEffect.ERROR)
-            _feedback.value = PurchaseFeedback(item, result)
+            counter.say(PurchaseFeedback(item, result))
         }
     }
 
     /** Grows the garden by a ring, paying its price (asked about first, on the workshop's board). */
     fun expand() {
-        _feedback.value = null
+        clearFeedback()
         viewModelScope.launch {
             val result = expandGarden()
             audio.play(if (result == ActionResult.SUCCESS) SoundEffect.LEVEL_UP else SoundEffect.ERROR)
-            _notice.value = when (result) {
+            val notice = when (result) {
                 ActionResult.SUCCESS -> {
                     val grown = GardenExpansion.nextStage(gardenRepository.getProgress()?.gardenSize ?: 0) == null
                     ShopNotice(if (grown) R.string.msg_garden_full else R.string.msg_garden_expanded, good = true)
@@ -249,28 +233,27 @@ class ShopViewModel @Inject constructor(
                 ActionResult.GARDEN_AT_MAX_SIZE -> ShopNotice(R.string.msg_garden_at_max_size)
                 else -> ShopNotice(R.string.msg_expansion_locked)
             }
+            counter.say(notice)
         }
     }
 
     /** Buys more room in the bag (asked about first, on the workshop board). */
     fun enlargeBag() {
-        _feedback.value = null
+        clearFeedback()
         viewModelScope.launch {
             val result = expandBag()
             audio.play(if (result == ActionResult.SUCCESS) SoundEffect.COIN else SoundEffect.ERROR)
-            _notice.value = when (result) {
+            val notice = when (result) {
                 ActionResult.SUCCESS -> ShopNotice(R.string.msg_bag_enlarged, good = true)
                 ActionResult.NOT_ENOUGH_COINS -> ShopNotice(R.string.msg_not_enough_coins)
                 ActionResult.BAG_AT_MAX -> ShopNotice(R.string.msg_bag_at_max)
                 else -> ShopNotice(R.string.msg_bag_locked)
             }
+            counter.say(notice)
         }
     }
 
-    fun clearFeedback() {
-        _feedback.value = null
-        _notice.value = null
-    }
+    fun clearFeedback() = counter.clear()
 
     private companion object {
         val NEW_PLAYER = PlayerStats(level = 1, totalXp = 0L)
