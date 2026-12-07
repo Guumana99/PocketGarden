@@ -1,0 +1,129 @@
+package com.studioguu.miniaturegarden.ui.shop
+
+import android.app.Application
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.studioguu.miniaturegarden.R
+import com.studioguu.miniaturegarden.domain.model.BagOffer
+import com.studioguu.miniaturegarden.domain.model.ExpansionCheck
+import com.studioguu.miniaturegarden.domain.model.GardenItem
+import com.studioguu.miniaturegarden.domain.model.LevelTable
+import com.studioguu.miniaturegarden.domain.model.PlayerStats
+import com.studioguu.miniaturegarden.domain.model.Season
+import com.studioguu.miniaturegarden.ui.theme.GardenTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/** More room in the bag, standing on the workshop's shelf among the buildings. */
+@RunWith(org.robolectric.RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class, qualifiers = "w411dp-h891dp")
+class BagShelfTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun text(id: Int, vararg args: Any): String = RuntimeEnvironment.getApplication().getString(id, *args)
+
+    private var bought = 0
+    private var rested: ExpansionCheck? = null
+
+    private fun shelves(level: Int) = ShopShelves.shelves(
+        ShopShelves.stock(ShopStage.WORKSHOP, Season.SPRING, PlayerStats(level, LevelTable.xpForLevel(level)), 10_000, ownsSymbol = false),
+    )
+
+    private fun open(offer: BagOffer, stage: ShopStage = ShopStage.WORKSHOP) {
+        compose.setContent {
+            GardenTheme {
+                ShopStageContent(
+                    stage = stage,
+                    shelves = shelves(20),
+                    coins = 10_000,
+                    season = Season.SPRING,
+                    inHand = null,
+                    message = null,
+                    bonusLabel = "bonus",
+                    bonusEnabled = false,
+                    onGoTo = {},
+                    onInspect = {},
+                    onPutBack = {},
+                    onBuy = {},
+                    onBonus = {},
+                    onLeave = {},
+                    bag = offer,
+                    onBag = { bought++ },
+                    onBagResting = { rested = it },
+                )
+            }
+        }
+    }
+
+    private fun says(words: String) {
+        compose.onNodeWithTag(BAG_SHELF_TAG).performScrollTo().assert(hasText(words, substring = true))
+    }
+
+    @Test
+    fun `it stands among the things by the level it opens at, and the greenhouse moves one along`() {
+        val plain = shelves(20).flatten().map { it.item }
+        val rows = ShopShelves.withBag(shelves(20))
+        val order = rows.flatten().map { it?.item }
+        val at = order.indexOf(null)
+        assertEquals(plain, order.filterNotNull())
+        assert(plain.take(at).all { it.openingRank <= 6 })
+        assert(plain.drop(at).all { it.openingRank > 6 })
+        assertEquals(3, rows.size)
+        assertEquals(GardenItem.FLOOR_GREENHOUSE, rows[2][1]?.item)
+    }
+
+    @Test
+    fun `for sale it shows its name, price and how many are left, and a tap asks to buy`() {
+        open(BagOffer(ExpansionCheck.READY, price = 1200, remaining = 5))
+        says(text(R.string.bag_shelf_name))
+        says("🪙 1200")
+        says(text(R.string.bag_board_remaining, 5))
+        compose.onNodeWithTag(BAG_SHELF_TAG).assertIsDisplayed().performClick()
+        assertEquals(1, bought)
+        assertEquals(null, rested)
+    }
+
+    @Test
+    fun `short of coins, a tap says so and buys nothing`() {
+        open(BagOffer(ExpansionCheck.NEEDS_COINS, price = 1200, remaining = 5))
+        says("🪙 1200")
+        compose.onNodeWithTag(BAG_SHELF_TAG).performClick()
+        assertEquals(0, bought)
+        assertEquals(ExpansionCheck.NEEDS_COINS, rested)
+    }
+
+    @Test
+    fun `all bought, the tag says so and a tap buys nothing`() {
+        open(BagOffer(ExpansionCheck.AT_MAX_SIZE))
+        says(text(R.string.bag_shelf_max))
+        compose.onNodeWithTag(BAG_SHELF_TAG).performClick()
+        assertEquals(0, bought)
+        assertEquals(ExpansionCheck.AT_MAX_SIZE, rested)
+    }
+
+    @Test
+    fun `before its level the tag names the level`() {
+        open(BagOffer(ExpansionCheck.NEEDS_LEVEL, price = 1200, remaining = 5))
+        says(text(R.string.shop_locked, 6))
+        compose.onNodeWithTag(BAG_SHELF_TAG).performClick()
+        assertEquals(0, bought)
+        assertEquals(ExpansionCheck.NEEDS_LEVEL, rested)
+    }
+
+    @Test
+    fun `no other shop has it`() {
+        open(BagOffer(ExpansionCheck.READY, price = 1200, remaining = 5), stage = ShopStage.SUNDRIES)
+        compose.onNodeWithTag(BAG_SHELF_TAG).assertDoesNotExist()
+    }
+}

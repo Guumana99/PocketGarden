@@ -1,5 +1,6 @@
 package com.studioguu.miniaturegarden.ui.shop
 
+import com.studioguu.miniaturegarden.domain.model.BagExpansion
 import com.studioguu.miniaturegarden.domain.model.ExpansionCheck
 import com.studioguu.miniaturegarden.domain.model.GardenExpansion
 import com.studioguu.miniaturegarden.domain.model.GardenItem
@@ -119,6 +120,21 @@ object ShopShelves {
             .mapNotNull { slot -> GardenItem.fromItemId(slot.itemId)?.let { it to slot.amount } }
             .groupBy({ it.first }, { it.second })
             .mapValues { (_, amounts) -> amounts.sum() }
+
+    /**
+     * The workshop's [shelves] with a place made for more room in the bag, which is not an item of
+     * the master: the null among them. It stands by the same rule as the things around it
+     * ([GardenItem.shelf]): soonest opened first, then cheapest (by the first purchase's price, so
+     * that it never moves as the later ones grow dearer).
+     */
+    fun withBag(shelves: List<List<ShelfItem>>): List<List<ShelfItem?>> {
+        val things = shelves.flatten()
+        val before = things.count { thing ->
+            val rank = thing.item.openingRank
+            rank < BagExpansion.UNLOCK_LEVEL || (rank == BagExpansion.UNLOCK_LEVEL && thing.item.price <= BagExpansion.PRICES.first())
+        }
+        return (things.take(before) + listOf(null) + things.drop(before)).chunked(PER_SHELF)
+    }
 
     /** [stock] laid out shelf by shelf, top to bottom. */
     fun shelves(stock: List<ShelfItem>): List<List<ShelfItem>> = stock.chunked(PER_SHELF)
