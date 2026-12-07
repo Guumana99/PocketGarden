@@ -484,12 +484,14 @@ fun ShopStageContent(
                         if (shown == ShopStage.WORKSHOP && expansion != null) {
                             ExpansionBoard(expansion, onExpand, onExpandResting)
                         }
-                        if (shown == ShopStage.WORKSHOP && bag != null) {
-                            BagBoard(bag, onBag, onBagResting)
-                        }
                         // Shelves belong to the shop on show; while one fades out, the other's are not drawn twice.
                         if (shown == stage) {
-                            for (shelf in shelves) Shelf(shelf, inHand?.item, onInspect)
+                            val bagHere = bag.takeIf { shown == ShopStage.WORKSHOP }
+                            for (shelf in if (bagHere != null) ShopShelves.withBag(shelves) else shelves) {
+                                Shelf(shelf, inHand?.item, onInspect) { nameStyle, place ->
+                                    bagHere?.let { BagThing(it, nameStyle, place, onBag, onBagResting) }
+                                }
+                            }
                         }
                     }
                 }
@@ -694,75 +696,20 @@ private fun ExpansionBoard(offer: ExpansionOffer, onExpand: () -> Unit, onRestin
     }
 }
 
-/**
- * The workshop board for more room in the bag (FB1125 4), made like [ExpansionBoard]: the level it
- * opens at, or the price on a button, or "sold out" once all the purchases are made; a tap on it
- * says why when it cannot be bought now. It shows how many purchases are left.
- */
-@Composable
-private fun BagBoard(offer: BagOffer, onBuy: () -> Unit, onResting: (ExpansionCheck) -> Unit) {
-    val waiting = offer.check != ExpansionCheck.READY
-    AnswersWhenResting(
-        onTap = if (waiting) ({ onResting(offer.check) }) else null,
-        label = stringResource(R.string.bag_board_title),
-        modifier = Modifier.fillMaxWidth().testTag(BAG_BOARD_TAG),
-    ) {
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = GardenColors.Parchment.copy(alpha = 0.95f),
-            shadowElevation = 2.dp,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text("🎒", fontSize = 26.sp)
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.bag_board_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = GardenColors.Ink,
-                    )
-                    Text(
-                        text = if (offer.check == ExpansionCheck.AT_MAX_SIZE) stringResource(R.string.bag_board_sold_out)
-                        else stringResource(R.string.bag_board_caption, BagExpansion.STEP) + "（" + stringResource(R.string.bag_board_remaining, offer.remaining) + "）",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = GardenColors.InkSoft,
-                    )
-                }
-                when (offer.check) {
-                    ExpansionCheck.NEEDS_LEVEL -> Text(
-                        text = stringResource(R.string.bag_board_needs_level, offer.level),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = GardenColors.InkSoft,
-                    )
-                    ExpansionCheck.AT_MAX_SIZE -> Text(
-                        text = "✔ " + stringResource(R.string.bag_board_sold_out),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = GardenColors.InkSoft,
-                    )
-                    ExpansionCheck.NEEDS_COINS, ExpansionCheck.READY -> WoodButton(
-                        text = stringResource(R.string.expand_price, offer.price),
-                        onClick = onBuy,
-                        enabled = offer.check == ExpansionCheck.READY,
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** Test tag of the workshop board for more room in the bag. */
-const val BAG_BOARD_TAG = "shop_bag_board"
+/** Test tag of more room in the bag, on the workshop's shelf. */
+const val BAG_SHELF_TAG = "shop_bag"
 
 /** Test tag of the workshop's board for growing the garden. */
 const val EXPANSION_BOARD_TAG = "shop_expansion_board"
 
-/** One wooden shelf with up to [ShopShelves.PER_SHELF] things standing on it. */
+/** One wooden shelf with up to [ShopShelves.PER_SHELF] things standing on it; a null one is [bagThing]. */
 @Composable
-private fun Shelf(things: List<ShelfItem>, inHand: GardenItem?, onInspect: (GardenItem) -> Unit) {
+private fun Shelf(
+    things: List<ShelfItem?>,
+    inHand: GardenItem?,
+    onInspect: (GardenItem) -> Unit,
+    bagThing: @Composable (TextStyle, Modifier) -> Unit,
+) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val nameStyle = shelfNameStyle(maxWidth / ShopShelves.PER_SHELF)
         // The plank, with its shadow on the wall below.
@@ -781,7 +728,10 @@ private fun Shelf(things: List<ShelfItem>, inHand: GardenItem?, onInspect: (Gard
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
-            for (thing in things) ShelfThing(thing, picked = thing.item == inHand, nameStyle, Modifier.weight(1f), onInspect)
+            for (thing in things) {
+                if (thing == null) bagThing(nameStyle, Modifier.weight(1f))
+                else ShelfThing(thing, picked = thing.item == inHand, nameStyle, Modifier.weight(1f), onInspect)
+            }
             // A short last shelf keeps its things where they would stand on a full one.
             repeat(ShopShelves.PER_SHELF - things.size) { Spacer(Modifier.weight(1f)) }
         }
@@ -864,21 +814,79 @@ private fun PriceTag(thing: ShelfItem) {
         ShelfTag.LOCKED -> lockedText(thing.item)
         ShelfTag.OWNED -> stringResource(R.string.shop_owned)
     }
+    PaperTag(text, faded = thing.tag == ShelfTag.SHORT_OF_COINS)
+    ShelfNote(stringResource(R.string.shop_held, thing.heldOnShelf), Modifier.testTag(heldTag(thing.item)))
+}
+
+@Composable
+private fun PaperTag(text: String, faded: Boolean) {
     Surface(
         shape = RoundedCornerShape(4.dp),
         color = GardenColors.Cream,
         shadowElevation = 1.dp,
-        modifier = Modifier.padding(top = 2.dp).alpha(if (thing.tag == ShelfTag.SHORT_OF_COINS) UNAFFORDABLE_ALPHA else 1f),
+        modifier = Modifier.padding(top = 2.dp).alpha(if (faded) UNAFFORDABLE_ALPHA else 1f),
     ) {
         Text(text, style = MaterialTheme.typography.labelSmall, color = GardenColors.InkSoft, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
     }
+}
+
+/** The small line under a thing's tag. */
+@Composable
+private fun ShelfNote(text: String, modifier: Modifier = Modifier) {
     Text(
-        text = stringResource(R.string.shop_held, thing.heldOnShelf),
+        text = text,
         style = MaterialTheme.typography.labelSmall,
         color = GardenColors.InkSoft,
         maxLines = 1,
-        modifier = Modifier.padding(top = 1.dp).testTag(heldTag(thing.item)),
+        modifier = modifier.padding(top = 1.dp),
     )
+}
+
+/**
+ * More room in the bag (FB1125 4), standing on the workshop's shelf like the things around it: its
+ * tag shows the price, the level it opens at, or that all the purchases are made, and under it how
+ * many are left. A tap asks first ([onBuy]); when it cannot be bought now, it says why ([onResting]).
+ */
+@Composable
+private fun BagThing(offer: BagOffer, nameStyle: TextStyle, modifier: Modifier, onBuy: () -> Unit, onResting: (ExpansionCheck) -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val name = stringResource(R.string.bag_shelf_name)
+    val locked = offer.check == ExpansionCheck.NEEDS_LEVEL
+    val fade = Modifier.alpha(if (locked) LOCKED_ALPHA else 1f)
+    Column(
+        modifier = modifier
+            .pressScale(interaction)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Button,
+                onClick = withTick { if (offer.check == ExpansionCheck.READY) onBuy() else onResting(offer.check) },
+            )
+            .semantics { contentDescription = name }
+            .testTag(BAG_SHELF_TAG),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("🎒", fontSize = 36.sp, modifier = fade)
+        Text(
+            text = name,
+            style = nameStyle,
+            color = GardenColors.Ink,
+            maxLines = 1,
+            softWrap = false,
+            textAlign = TextAlign.Center,
+            modifier = fade,
+        )
+        PaperTag(
+            text = when (offer.check) {
+                ExpansionCheck.NEEDS_LEVEL -> stringResource(R.string.shop_locked, offer.level)
+                ExpansionCheck.AT_MAX_SIZE -> stringResource(R.string.bag_shelf_max)
+                ExpansionCheck.NEEDS_COINS, ExpansionCheck.READY -> "🪙 ${offer.price}"
+            },
+            faded = offer.check == ExpansionCheck.NEEDS_COINS,
+        )
+        // With none left the line stays, empty, so that the thing stands level with its neighbours.
+        ShelfNote(if (offer.remaining > 0) stringResource(R.string.bag_board_remaining, offer.remaining) else "")
+    }
 }
 
 @Composable

@@ -674,11 +674,10 @@
     <string name="expand_price">🪙 %1$d</string>
     <string name="expand_confirm_ok">広げる</string>
     <string name="expand_max">✔ めいっぱい</string>
-    <string name="bag_board_title">持ち物の枠を増やす</string>
+    <string name="bag_shelf_name">持ち物の枠</string>
+    <string name="bag_shelf_max">✔ 上限まで</string>
     <string name="bag_board_remaining">あと%1$d回</string>
     <string name="bag_board_needs_level">Lv.%1$d で増やせます</string>
-    <string name="bag_board_sold_out">売り切れ</string>
-    <string name="bag_board_caption">持ち物の枠が %1$d つ増えます</string>
     <string name="bag_confirm_title">持ち物の枠を増やしますか？</string>
     <string name="bag_confirm_text">🪙 %1$d\n持ち物の枠が %2$d つ増えます。</string>
     <string name="bag_confirm_ok">増やす</string>
