@@ -131,15 +131,15 @@ class SettingsContentTest {
         compose.onNodeWithContentDescription("BGM").performClick()
         assertEquals(listOf("bgm false"), recorder.calls)
         compose.onNodeWithContentDescription("BGM").assertIsOff()
-        compose.onNodeWithContentDescription("BGM の音量").assertIsNotEnabled()
-        compose.onNodeWithContentDescription("効果音 の音量").assertIsEnabled()
+        compose.onNodeWithContentDescription("BGMの音量").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("効果音の音量").assertIsEnabled()
     }
 
     @Test
     fun `moving the effects slider sets the volume and plays a sample when let go`() {
         val recorder = show()
         compose.onNodeWithText("音量").performClick()
-        compose.onNodeWithContentDescription("効果音 の音量").performSemanticsAction(SemanticsActions.SetProgress) { it(0.4f) }
+        compose.onNodeWithContentDescription("効果音の音量").performSemanticsAction(SemanticsActions.SetProgress) { it(0.4f) }
         assertEquals(0.4f, recorder.settings.soundEffectVolume, 0.01f)
         assertEquals(listOf("seVolume", "preview"), recorder.calls)
     }

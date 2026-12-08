@@ -106,7 +106,7 @@ class PolishTest {
             com.studioguu.miniaturegarden.ui.effects.GardenEffect.WorkDone(1, "struct_hut", com.studioguu.miniaturegarden.domain.model.WorkKind.BUILDING),
         )
         val harvest = com.studioguu.miniaturegarden.ui.effects.effectTiming(com.studioguu.miniaturegarden.ui.effects.GardenEffect.Harvest(2, coins = 10))
-        // "🎉 … が完成！" is fully readable for close to three seconds, and drifts up only a little.
+        // "🎉 …が完成！" is fully readable for close to three seconds, and drifts up only a little.
         assertTrue(built.durationMillis * built.visibleShare >= 2_800f)
         assertTrue(built.durationMillis in 3_000..4_000)
         assertTrue(built.riseShare < harvest.riseShare)

@@ -3,6 +3,8 @@ package com.studioguu.miniaturegarden.ui.shop
 import android.app.Application
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -33,14 +35,14 @@ class BagShelfTest {
 
     private fun text(id: Int, vararg args: Any): String = RuntimeEnvironment.getApplication().getString(id, *args)
 
+    private var inspected = 0
     private var bought = 0
-    private var rested: ExpansionCheck? = null
 
     private fun shelves(level: Int) = ShopShelves.shelves(
         ShopShelves.stock(ShopStage.WORKSHOP, Season.SPRING, PlayerStats(level, LevelTable.xpForLevel(level)), 10_000, ownsSymbol = false),
     )
 
-    private fun open(offer: BagOffer, stage: ShopStage = ShopStage.WORKSHOP) {
+    private fun open(offer: BagOffer, stage: ShopStage = ShopStage.WORKSHOP, inHand: Boolean = false) {
         compose.setContent {
             GardenTheme {
                 ShopStageContent(
@@ -59,8 +61,9 @@ class BagShelfTest {
                     onBonus = {},
                     onLeave = {},
                     bag = offer,
-                    onBag = { bought++ },
-                    onBagResting = { rested = it },
+                    bagInHand = inHand,
+                    onInspectBag = { inspected++ },
+                    onBuyBag = { bought++ },
                 )
             }
         }
@@ -83,42 +86,56 @@ class BagShelfTest {
         assertEquals(GardenItem.FLOOR_GREENHOUSE, rows[2][1]?.item)
     }
 
+    private fun cardSays(words: String) {
+        compose.onNode(hasText(words) and hasAnyAncestor(hasTestTag(ITEM_CARD_TAG))).assertIsDisplayed()
+    }
+
+    private fun buyButton(price: Int) = compose.onNode(hasText(text(R.string.shop_buy, price)))
+
     @Test
-    fun `for sale it shows its name, price and how many are left, and a tap asks to buy`() {
+    fun `for sale it shows its name, price and how many are left, and a tap takes it off the shelf`() {
         open(BagOffer(ExpansionCheck.READY, price = 1200, remaining = 5))
         says(text(R.string.bag_shelf_name))
         says("🪙 1200")
         says(text(R.string.bag_board_remaining, 5))
         compose.onNodeWithTag(BAG_SHELF_TAG).assertIsDisplayed().performClick()
+        assertEquals(1, inspected)
+        assertEquals(0, bought)
+    }
+
+    @Test
+    fun `its card says what it is and how many are left, and buys`() {
+        open(BagOffer(ExpansionCheck.READY, price = 2000, remaining = 4), inHand = true)
+        cardSays(text(R.string.bag_shelf_name))
+        cardSays(text(R.string.bag_board_remaining, 4))
+        cardSays(text(R.string.bag_card_text, 8))
+        cardSays(text(R.string.shop_put_back))
+        buyButton(2000).performClick()
         assertEquals(1, bought)
-        assertEquals(null, rested)
     }
 
     @Test
-    fun `short of coins, a tap says so and buys nothing`() {
-        open(BagOffer(ExpansionCheck.NEEDS_COINS, price = 1200, remaining = 5))
-        says("🪙 1200")
-        compose.onNodeWithTag(BAG_SHELF_TAG).performClick()
-        assertEquals(0, bought)
-        assertEquals(ExpansionCheck.NEEDS_COINS, rested)
+    fun `short of coins, the card says so and the button still answers`() {
+        open(BagOffer(ExpansionCheck.NEEDS_COINS, price = 1200, remaining = 5), inHand = true)
+        cardSays(text(R.string.msg_shelf_short))
+        buyButton(1200).performClick()
+        assertEquals(1, bought)
     }
 
     @Test
-    fun `all bought, the tag says so and a tap buys nothing`() {
-        open(BagOffer(ExpansionCheck.AT_MAX_SIZE))
-        says(text(R.string.bag_shelf_max))
-        compose.onNodeWithTag(BAG_SHELF_TAG).performClick()
-        assertEquals(0, bought)
-        assertEquals(ExpansionCheck.AT_MAX_SIZE, rested)
+    fun `all bought, the card says no more and has no button to buy`() {
+        open(BagOffer(ExpansionCheck.AT_MAX_SIZE), inHand = true)
+        cardSays(text(R.string.bag_card_max))
+        cardSays(text(R.string.bag_shelf_max))
+        cardSays(text(R.string.bag_board_remaining, 0))
+        compose.onNode(hasText("で買う", substring = true)).assertDoesNotExist()
     }
 
     @Test
-    fun `before its level the tag names the level`() {
-        open(BagOffer(ExpansionCheck.NEEDS_LEVEL, price = 1200, remaining = 5))
-        says(text(R.string.shop_locked, 6))
-        compose.onNodeWithTag(BAG_SHELF_TAG).performClick()
-        assertEquals(0, bought)
-        assertEquals(ExpansionCheck.NEEDS_LEVEL, rested)
+    fun `before its level the card names the level, like any locked thing`() {
+        open(BagOffer(ExpansionCheck.NEEDS_LEVEL, price = 1200, remaining = 5), inHand = true)
+        cardSays(text(R.string.shop_locked, 6))
+        compose.onNode(hasText("で買う", substring = true)).assertDoesNotExist()
     }
 
     @Test
