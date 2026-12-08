@@ -22,9 +22,9 @@ class WordingFb1110Test {
 
     @Test
     fun `the level balloon ends its sentence however many things come`() {
-        assertEquals("次の Lv で %1\$s が手に入ります", string("level_info_next_one"))
-        assertEquals("次の Lv で %1\$s と %2\$s が手に入ります", string("level_info_next_two"))
-        assertEquals("次の Lv で %1\$s や %2\$s などが手に入ります", string("level_info_next_many"))
+        assertEquals("次の Lv で%1\$sが手に入ります", string("level_info_next_one"))
+        assertEquals("次の Lv で%1\$sと%2\$sが手に入ります", string("level_info_next_two"))
+        assertEquals("次の Lv で%1\$sや%2\$sなどが手に入ります", string("level_info_next_many"))
         assertEquals("最大レベル", string("level_info_max"))
     }
 

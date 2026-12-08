@@ -7,9 +7,9 @@
     <string name="status_level_max">Lv.%1$d　MAX</string>
     <string name="weather_title">お天気</string>
     <string name="level_info_xp">経験値 %1$d / %2$d（%3$d％）</string>
-    <string name="level_info_next_one">次の Lv で %1$s が手に入ります</string>
-    <string name="level_info_next_two">次の Lv で %1$s と %2$s が手に入ります</string>
-    <string name="level_info_next_many">次の Lv で %1$s や %2$s などが手に入ります</string>
+    <string name="level_info_next_one">次の Lv で%1$sが手に入ります</string>
+    <string name="level_info_next_two">次の Lv で%1$sと%2$sが手に入ります</string>
+    <string name="level_info_next_many">次の Lv で%1$sや%2$sなどが手に入ります</string>
     <string name="level_info_max">最大レベル</string>
     <string name="weather_today">今日</string>
     <string name="weather_tomorrow">明日</string>
@@ -136,7 +136,7 @@
     <string name="object_struct_fence_white">白い柵</string>
     <string name="object_struct_fence_bamboo">竹垣</string>
     <string name="object_struct_edging_brick">レンガの縁石</string>
-    <string name="remove_title">%1$s を撤去</string>
+    <string name="remove_title">%1$sを撤去</string>
     <string name="remove_title_plant">%1$sを抜きますか？</string>
     <string name="remove_title_withered">枯れた%1$sを抜きますか？</string>
     <string name="remove_title_soil">%1$sを戻しますか？</string>
@@ -184,7 +184,7 @@
     <string name="action_move">移動</string>
     <string name="action_move_crop">作物を動かす</string>
     <string name="msg_out_of_season_leave_glass">季節外れの作物は温室の外に移せません</string>
-    <string name="move_banner">🚚 %1$s の移動先をタップ</string>
+    <string name="move_banner">🚚 %1$sの移動先をタップ</string>
     <string name="edit_mode_button">編集モード</string>
     <string name="msg_needs_edit_mode">✏️ お庭の模様替えは編集モードで行えます</string>
     <string name="hint_edit_to_clear">✏️ 片づけ（撤去）は編集モードで行えます</string>
@@ -197,9 +197,9 @@
     <string name="work_started_building">🔨 建築スタート</string>
     <string name="work_ready">✨ 完成！ タップでお披露目</string>
     <string name="msg_work_ready">✨ 完成しました！ タップしてお披露目しましょう</string>
-    <string name="effect_built">🎉 %1$s が完成！</string>
-    <string name="effect_demolished">🧹 %1$s の解体が完了</string>
-    <string name="effect_packed">📦 %1$s を持ち物に戻しました</string>
+    <string name="effect_built">🎉 %1$sが完成！</string>
+    <string name="effect_demolished">🧹 %1$sの解体が完了</string>
+    <string name="effect_packed">📦 %1$sを持ち物に戻しました</string>
     <string name="remove_text_takes_time">解体には %1$s かかります。</string>
     <string name="remove_text_cancel_build">建築を中止します。\nすぐに終わります。</string>
     <string name="duration_seconds">%1$d秒</string>
@@ -257,7 +257,7 @@
     <string name="shop_tab_seeds">作物</string>
     <string name="shop_tab_structures">構造物</string>
     <string name="shop_tab_decorations">装飾</string>
-    <string name="shop_bought">%1$s を買いました</string>
+    <string name="shop_bought">%1$sを買いました</string>
     <string name="shop_locked">🔒 Lv.%1$d で解放</string>
     <string name="shop_locked_pages">🔒 図鑑で解放</string>
 
@@ -446,7 +446,7 @@
     <string name="settings_reset_volume">初期値に戻す</string>
     <string name="settings_bgm">BGM</string>
     <string name="settings_se">効果音</string>
-    <string name="settings_volume_description">%1$s の音量</string>
+    <string name="settings_volume_description">%1$sの音量</string>
     <string name="settings_notifications">通知</string>
     <string name="settings_notifications_caption">作物が実ったときや水やりが必要なとき、建物が完成したときに、そっとお知らせします。</string>
     <string name="settings_notifications_denied">端末の設定で通知が許可されていません。\nスイッチをオンにすると、許可の手続きに進みます。</string>
@@ -677,14 +677,11 @@
     <string name="bag_shelf_name">持ち物の枠</string>
     <string name="bag_shelf_max">✔ 上限まで</string>
     <string name="bag_board_remaining">あと%1$d回</string>
-    <string name="bag_board_needs_level">Lv.%1$d で増やせます</string>
-    <string name="bag_confirm_title">持ち物の枠を増やしますか？</string>
-    <string name="bag_confirm_text">🪙 %1$d\n持ち物の枠が %2$d つ増えます。</string>
-    <string name="bag_confirm_ok">増やす</string>
+    <string name="bag_card_text">荷物が増えても、もう困らない。\n買うと、持ち物の枠が %1$d つ増える。</string>
+    <string name="bag_card_max">これ以上増やせません</string>
     <string name="msg_bag_enlarged">持ち物の枠が増えました</string>
     <string name="msg_bag_locked">まだ持ち物の枠を増やせません</string>
     <string name="msg_bag_at_max">持ち物の枠は、これ以上増やせません</string>
-    <string name="msg_bag_coins">コインがたまると、持ち物の枠を増やせます</string>
     <string name="letter_grow_title">🏡 お庭を広げられるようになりました</string>
     <string name="letter_grow_body">お庭を広げられるようになりました。
 大工の工房で「⁠お⁠庭⁠を⁠広⁠げ⁠る⁠」を選んでください。広げるかどうかは、お好きなときに決めて大丈夫です。

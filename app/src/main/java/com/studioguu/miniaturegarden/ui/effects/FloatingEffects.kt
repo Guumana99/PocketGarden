@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.studioguu.miniaturegarden.R
 import com.studioguu.miniaturegarden.domain.model.GridObject
 import com.studioguu.miniaturegarden.domain.model.WorkKind
@@ -71,6 +72,10 @@ fun List<GardenEffect>.plusEffect(effect: GardenEffect): List<GardenEffect> =
     } else {
         this + effect
     }
+
+/** The type of a building's news: four fifths of a harvest's sum. */
+private val NEWS_TEXT = 13.sp
+private val NEWS_LINE = 18.sp
 
 private const val DURATION_MILLIS = 2_600
 private val RISE = 96.dp
@@ -144,9 +149,11 @@ private fun FloatingEffectText(effect: GardenEffect, onFinished: (Long) -> Unit,
         currentOnFinished(effect.id)
     }
 
-    // The big moments get the larger, filled style. A level-up has a board of its own
-    // (LevelUpDialog), so that it cannot float past unseen.
-    val isBig = effect is GardenEffect.WorkDone && effect.kind == WorkKind.BUILDING
+    // A building's news (finished, taken down, packed away) is one small plaque, the same for all
+    // three: a large one hid much of the garden round a single fence. A level-up has a board of its
+    // own (LevelUpDialog), so that it cannot float past unseen.
+    val isNews = effect is GardenEffect.WorkDone
+    val pops = effect is GardenEffect.WorkDone && effect.kind == WorkKind.BUILDING
     val lift = LIFT_STEP * liftSteps(effect)
     val text = when (effect) {
         is GardenEffect.Harvest -> stringResource(if (effect.bounty) R.string.effect_harvest_bounty else R.string.effect_harvest, effect.coins)
@@ -161,10 +168,10 @@ private fun FloatingEffectText(effect: GardenEffect, onFinished: (Long) -> Unit,
     }
     Text(
         text = text,
-        style = if (isBig) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleMedium.let { if (isNews) it.copy(fontSize = NEWS_TEXT, lineHeight = NEWS_LINE) else it },
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
-        color = if (isBig) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
             // Over its cell where it has one; otherwise where the host puts it, in the middle.
             .layout { measurable, constraints ->
@@ -187,15 +194,12 @@ private fun FloatingEffectText(effect: GardenEffect, onFinished: (Long) -> Unit,
                 // Fully visible for the first part, then fade.
                 val visible = timing.visibleShare
                 alpha = 1f - ((t - visible) / (1f - visible)).coerceIn(0f, 1f)
-                // The big ones pop in from slightly small.
-                val pop = if (isBig) 0.8f + 0.2f * (t / 0.2f).coerceAtMost(1f) else 1f
+                // A finished building's pops in from slightly small.
+                val pop = if (pops) 0.8f + 0.2f * (t / 0.2f).coerceAtMost(1f) else 1f
                 scaleX = pop
                 scaleY = pop
             }
-            .background(
-                color = if (isBig) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                shape = CircleShape,
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .background(color = MaterialTheme.colorScheme.surface, shape = CircleShape)
+            .padding(horizontal = if (isNews) 12.dp else 16.dp, vertical = if (isNews) 5.dp else 8.dp),
     )
 }

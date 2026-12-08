@@ -153,8 +153,8 @@ fun ShopStageScreen(
     DisposableEffect(Unit) { onDispose(viewModel::leave) }
     var confirmBonus by rememberSaveable { mutableStateOf(false) }
     var confirmExpand by rememberSaveable { mutableStateOf(false) }
-    var confirmBag by rememberSaveable { mutableStateOf(false) }
     val bag by viewModel.bag.collectAsStateWithLifecycle()
+    val bagInHand by viewModel.inspectingBag.collectAsStateWithLifecycle()
     /** The thing on the shelf whose kinds are being chosen from. */
     var choosingKind by rememberSaveable { mutableStateOf<GardenItem?>(null) }
     /** Price of the item the player could not afford, while that dialog is open. */
@@ -167,7 +167,7 @@ fun ShopStageScreen(
         onLeave()
     }
     // Back first puts down what is in hand, then walks out of the shop.
-    BackHandler { if (inspecting != null) viewModel.putBack() else leave() }
+    BackHandler { if (inspecting != null || bagInHand) viewModel.putBack() else leave() }
 
     val toast = remember { GardenToastState() }
     val bonusRest = stringResource(if (bonusRemaining <= 0) R.string.msg_bonus_used else R.string.msg_reward_unavailable)
@@ -182,9 +182,6 @@ fun ShopStageScreen(
     val expandForLevel = stringResource(R.string.msg_expand_level)
     val expandForCoins = stringResource(R.string.msg_expand_coins)
     val atMax = stringResource(R.string.msg_garden_at_max_size)
-    val bagForLevel = stringResource(R.string.bag_board_needs_level, BagExpansion.UNLOCK_LEVEL)
-    val bagForCoins = stringResource(R.string.msg_bag_coins)
-    val bagAtMax = stringResource(R.string.msg_bag_at_max)
 
     val message = notice?.let { ShopMessage(it.text(), it.good) } ?: feedback?.let { purchase ->
         val failure = actionResultMessage(purchase.result)
@@ -211,16 +208,10 @@ fun ShopStageScreen(
         guiding = guiding,
         expansion = expansion,
         bag = bag,
-        onBag = { confirmBag = true },
-        onBagResting = { check ->
-            say(
-                when (check) {
-                    ExpansionCheck.NEEDS_LEVEL -> bagForLevel
-                    ExpansionCheck.AT_MAX_SIZE -> bagAtMax
-                    else -> bagForCoins
-                },
-            )
-        },
+        bagInHand = bagInHand,
+        onInspectBag = viewModel::inspectBag,
+        // Bought straight from the card, like anything else; short of coins, the same dialog.
+        onBuyBag = { if (coins >= bag.price) viewModel.enlargeBag() else shortFor = bag.price },
         onExpand = { confirmExpand = true },
         onExpandResting = { check ->
             say(
@@ -277,25 +268,6 @@ fun ShopStageScreen(
             ),
         ) {
             Text(stringResource(R.string.shop_short_by, price - coins), color = GardenColors.Ink)
-        }
-    }
-
-    if (confirmBag) {
-        ParchmentDialog(
-            onDismissRequest = { confirmBag = false },
-            title = stringResource(R.string.bag_confirm_title),
-            actions = listOf(
-                DialogAction(stringResource(R.string.action_cancel), { confirmBag = false }),
-                DialogAction(
-                    stringResource(R.string.bag_confirm_ok),
-                    {
-                        confirmBag = false
-                        viewModel.enlargeBag()
-                    },
-                ),
-            ),
-        ) {
-            Text(stringResource(R.string.bag_confirm_text, bag.price, BagExpansion.STEP), color = GardenColors.Ink)
         }
     }
 
@@ -428,8 +400,10 @@ fun ShopStageContent(
     guiding: Boolean = false,
     expansion: ExpansionOffer? = null,
     bag: BagOffer? = null,
-    onBag: () -> Unit = {},
-    onBagResting: (ExpansionCheck) -> Unit = {},
+    /** The bag's card is up. */
+    bagInHand: Boolean = false,
+    onInspectBag: () -> Unit = {},
+    onBuyBag: () -> Unit = {},
     onExpand: () -> Unit = {},
     onExpandResting: (ExpansionCheck) -> Unit = {},
     /** The purse was tapped: the coin bonus is offered (never during the first steps). */
@@ -495,7 +469,7 @@ fun ShopStageContent(
                             val bagHere = bag.takeIf { shown == ShopStage.WORKSHOP }
                             for (shelf in if (bagHere != null) ShopShelves.withBag(shelves) else shelves) {
                                 Shelf(shelf, inHand?.item, onInspect) { nameStyle, place ->
-                                    bagHere?.let { BagThing(it, nameStyle, place, onBag, onBagResting) }
+                                    bagHere?.let { BagThing(it, picked = bagInHand, nameStyle, place, onInspectBag) }
                                 }
                             }
                         }
@@ -504,21 +478,26 @@ fun ShopStageContent(
                 }
                 if (!guiding) {
                     Counter(
-                        message.takeIf { inHand == null }, bonusLabel, bonusEnabled, onBonus, onBonusResting,
+                        message.takeIf { inHand == null && !bagInHand }, bonusLabel, bonusEnabled, onBonus, onBonusResting,
                         Modifier.padding(bottom = 8.dp),
                     )
                 }
             }
             // The card of the thing in hand rises onto the counter, over everything below the shelves.
-            var lastInHand by remember { mutableStateOf<ShelfItem?>(null) }
-            if (inHand != null) lastInHand = inHand
+            // A thing off the shelf (ShelfItem), or more room in the bag (BagOffer).
+            val inCard: Any? = if (bagInHand && bag != null) bag else inHand
+            var lastInCard by remember { mutableStateOf<Any?>(null) }
+            if (inCard != null) lastInCard = inCard
             AnimatedVisibility(
-                visible = inHand != null,
+                visible = inCard != null,
                 enter = fadeIn() + slideInVertically { it / 3 },
                 exit = fadeOut() + slideOutVertically { it / 3 },
                 modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(12.dp),
             ) {
-                lastInHand?.let { ItemCard(it, message, onBuy, onPutBack) }
+                when (val shown = lastInCard) {
+                    is ShelfItem -> ItemCard(shown, message, onBuy, onPutBack)
+                    is BagOffer -> BagCard(shown, message, onBuyBag, onPutBack)
+                }
             }
         }
     }
@@ -851,10 +830,10 @@ private fun ShelfNote(text: String, modifier: Modifier = Modifier) {
 /**
  * More room in the bag (FB1125 4), standing on the workshop's shelf like the things around it: its
  * tag shows the price, the level it opens at, or that all the purchases are made, and under it how
- * many are left. A tap asks first ([onBuy]); when it cannot be bought now, it says why ([onResting]).
+ * many are left. A tap takes it off the shelf, with its card up ([BagCard]), like anything else.
  */
 @Composable
-private fun BagThing(offer: BagOffer, nameStyle: TextStyle, modifier: Modifier, onBuy: () -> Unit, onResting: (ExpansionCheck) -> Unit) {
+private fun BagThing(offer: BagOffer, picked: Boolean, nameStyle: TextStyle, modifier: Modifier, onInspect: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val name = stringResource(R.string.bag_shelf_name)
     val locked = offer.check == ExpansionCheck.NEEDS_LEVEL
@@ -862,17 +841,12 @@ private fun BagThing(offer: BagOffer, nameStyle: TextStyle, modifier: Modifier, 
     Column(
         modifier = modifier
             .pressScale(interaction)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                role = Role.Button,
-                onClick = withTick { if (offer.check == ExpansionCheck.READY) onBuy() else onResting(offer.check) },
-            )
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = withTick { onInspect() })
             .semantics { contentDescription = name }
             .testTag(BAG_SHELF_TAG),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("🎒", fontSize = 36.sp, modifier = fade)
+        Text("🎒", fontSize = 36.sp, modifier = Modifier.alpha(if (picked) 0.25f else if (locked) LOCKED_ALPHA else 1f))
         Text(
             text = name,
             style = nameStyle,
@@ -968,6 +942,90 @@ fun heldTag(item: GardenItem): String = "held_${item.itemId}"
 @Composable
 private fun ItemCard(thing: ShelfItem, message: ShopMessage?, onBuy: (GardenItem) -> Unit, onPutBack: () -> Unit) {
     val item = thing.item
+    // Short of coins, the card says so itself, just over the button it is about.
+    val short = stringResource(R.string.msg_shelf_short)
+    ShopCard(
+        picture = { ItemIcon(item, 32.sp) },
+        heading = {
+            Text(itemDisplayName(item), style = MaterialTheme.typography.titleMedium, color = GardenColors.Ink)
+            Text(
+                text = stringResource(R.string.shop_held, thing.held),
+                style = MaterialTheme.typography.labelMedium,
+                color = GardenColors.InkSoft,
+                modifier = Modifier.testTag(CARD_HELD_TAG),
+            )
+            if (item.isSymbol) {
+                Text(stringResource(R.string.shop_only_one), style = MaterialTheme.typography.labelSmall, color = GardenColors.Leaf)
+            }
+        },
+        words = {
+            CollectionEntry.fromObjectId(item.objectId)?.let { entry -> CardProse(stringResource(flavorText(entry))) }
+            ItemFacts(item)
+        },
+        status = message ?: ShopMessage(short, good = true).takeIf { thing.tag == ShelfTag.SHORT_OF_COINS },
+        onPutBack = onPutBack,
+    ) {
+        when (thing.tag) {
+            ShelfTag.LOCKED -> CardRest(lockedText(item))
+            ShelfTag.OWNED -> CardRest(stringResource(R.string.shop_owned))
+            // Stays tappable when the player is short: the tap then explains, and offers the bonus.
+            ShelfTag.FOR_SALE, ShelfTag.SHORT_OF_COINS -> BuyButton(
+                text = if (thing.free) stringResource(R.string.tutorial_shop_take) else stringResource(R.string.shop_buy, item.price),
+                short = thing.tag == ShelfTag.SHORT_OF_COINS,
+                onClick = { onBuy(item) },
+            )
+        }
+    }
+}
+
+/**
+ * The card of more room in the bag: the same card as a thing's, with how many purchases are left
+ * where a thing says how many are held.
+ */
+@Composable
+private fun BagCard(offer: BagOffer, message: ShopMessage?, onBuy: () -> Unit, onPutBack: () -> Unit) {
+    val status = when (offer.check) {
+        ExpansionCheck.NEEDS_COINS -> stringResource(R.string.msg_shelf_short)
+        ExpansionCheck.AT_MAX_SIZE -> stringResource(R.string.bag_card_max)
+        ExpansionCheck.NEEDS_LEVEL, ExpansionCheck.READY -> null
+    }
+    ShopCard(
+        picture = { Text("🎒", fontSize = 32.sp) },
+        heading = {
+            Text(stringResource(R.string.bag_shelf_name), style = MaterialTheme.typography.titleMedium, color = GardenColors.Ink)
+            Text(
+                text = stringResource(R.string.bag_board_remaining, offer.remaining),
+                style = MaterialTheme.typography.labelMedium,
+                color = GardenColors.InkSoft,
+                modifier = Modifier.testTag(CARD_HELD_TAG),
+            )
+        },
+        words = { CardProse(stringResource(R.string.bag_card_text, BagExpansion.STEP)) },
+        status = message ?: status?.let { ShopMessage(it, good = true) },
+        onPutBack = onPutBack,
+    ) {
+        when (offer.check) {
+            ExpansionCheck.NEEDS_LEVEL -> CardRest(stringResource(R.string.shop_locked, offer.level))
+            ExpansionCheck.AT_MAX_SIZE -> CardRest(stringResource(R.string.bag_shelf_max))
+            ExpansionCheck.NEEDS_COINS, ExpansionCheck.READY -> BuyButton(
+                text = stringResource(R.string.shop_buy, offer.price),
+                short = offer.check == ExpansionCheck.NEEDS_COINS,
+                onClick = onBuy,
+            )
+        }
+    }
+}
+
+/** The card on the counter: picture and [heading], the [words], what is said, and the buttons. */
+@Composable
+private fun ShopCard(
+    picture: @Composable () -> Unit,
+    heading: @Composable () -> Unit,
+    words: @Composable () -> Unit,
+    status: ShopMessage?,
+    onPutBack: () -> Unit,
+    action: @Composable () -> Unit,
+) {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = GardenColors.Parchment,
@@ -979,43 +1037,34 @@ private fun ItemCard(thing: ShelfItem, message: ShopMessage?, onBuy: (GardenItem
                 Box(
                     modifier = Modifier.size(56.dp).background(GardenColors.Cream, RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center,
-                ) { ItemIcon(item, 32.sp) }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(itemDisplayName(item), style = MaterialTheme.typography.titleMedium, color = GardenColors.Ink)
-                    Text(
-                        text = stringResource(R.string.shop_held, thing.held),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = GardenColors.InkSoft,
-                        modifier = Modifier.testTag(CARD_HELD_TAG),
-                    )
-                    if (item.isSymbol) {
-                        Text(stringResource(R.string.shop_only_one), style = MaterialTheme.typography.labelSmall, color = GardenColors.Leaf)
-                    }
-                }
+                ) { picture() }
+                Column(modifier = Modifier.weight(1f)) { heading() }
             }
-            CollectionEntry.fromObjectId(item.objectId)?.let { entry ->
-                Text(asProse(stringResource(flavorText(entry))), style = MaterialTheme.typography.bodyMedium, color = GardenColors.InkSoft)
-            }
-            ItemFacts(item)
-            // Short of coins, the card says so itself, just over the button it is about.
-            val short = stringResource(R.string.msg_shelf_short)
-            MessageLine(message ?: ShopMessage(short, good = true).takeIf { thing.tag == ShelfTag.SHORT_OF_COINS })
+            words()
+            MessageLine(status)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CarvedButton(text = stringResource(R.string.shop_put_back), onClick = onPutBack)
                 Spacer(Modifier.weight(1f))
-                when (thing.tag) {
-                    ShelfTag.LOCKED -> Text(lockedText(item), style = MaterialTheme.typography.labelLarge, color = GardenColors.InkSoft)
-                    ShelfTag.OWNED -> Text(stringResource(R.string.shop_owned), style = MaterialTheme.typography.labelLarge, color = GardenColors.InkSoft)
-                    // Stays tappable when the player is short: the tap then explains, and offers the bonus.
-                    ShelfTag.FOR_SALE, ShelfTag.SHORT_OF_COINS -> WoodButton(
-                        text = if (thing.free) stringResource(R.string.tutorial_shop_take) else stringResource(R.string.shop_buy, item.price),
-                        onClick = { onBuy(item) },
-                        modifier = Modifier.alpha(if (thing.tag == ShelfTag.SHORT_OF_COINS) UNAFFORDABLE_ALPHA else 1f),
-                    )
-                }
+                action()
             }
         }
     }
+}
+
+@Composable
+private fun CardProse(text: String) {
+    Text(asProse(text), style = MaterialTheme.typography.bodyMedium, color = GardenColors.InkSoft)
+}
+
+/** Where "buy" would be, why the thing is not for sale. */
+@Composable
+private fun CardRest(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = GardenColors.InkSoft)
+}
+
+@Composable
+private fun BuyButton(text: String, short: Boolean, onClick: () -> Unit) {
+    WoodButton(text = text, onClick = onClick, modifier = Modifier.alpha(if (short) UNAFFORDABLE_ALPHA else 1f))
 }
 
 /**

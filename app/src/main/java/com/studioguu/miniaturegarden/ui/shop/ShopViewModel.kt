@@ -81,6 +81,11 @@ class ShopViewModel @Inject constructor(
     /** The thing picked up off the shelf to look at, with its card open; null while browsing. */
     val inspecting: StateFlow<GardenItem?> = _inspecting.asStateFlow()
 
+    private val _inspectingBag = MutableStateFlow(false)
+
+    /** More room in the bag is what is in hand: it is not an item, so it is kept apart from [inspecting]. */
+    val inspectingBag: StateFlow<Boolean> = _inspectingBag.asStateFlow()
+
     /** The garden's season: the seed shelf only holds what is in season. */
     val season: StateFlow<Season> = gardenRepository.observeProgress()
         .map { it?.season ?: Season.SPRING }
@@ -146,27 +151,40 @@ class ShopViewModel @Inject constructor(
     fun goTo(stage: ShopStage) {
         if (stage == _stage.value) return
         _stage.value = stage
-        _inspecting.value = null
+        emptyHands()
         clearFeedback()
     }
 
     /** Picks [item] off the shelf to look at it. */
     fun inspect(item: GardenItem) {
+        _inspectingBag.value = false
         _inspecting.value = item
+        clearFeedback()
+    }
+
+    /** Picks more room in the bag off the workshop's shelf. */
+    fun inspectBag() {
+        _inspecting.value = null
+        _inspectingBag.value = true
         clearFeedback()
     }
 
     /** Puts the thing being looked at back on the shelf. */
     fun putBack() {
-        _inspecting.value = null
+        emptyHands()
         clearFeedback()
     }
 
     /** Back to the garden: the next visit starts at the lane's first shop, empty-handed. */
     fun leave() {
         _stage.value = ShopStage.ENTRANCE
-        _inspecting.value = null
+        emptyHands()
         clearFeedback()
+    }
+
+    private fun emptyHands() {
+        _inspecting.value = null
+        _inspectingBag.value = false
     }
 
     private val counter = CounterLine(viewModelScope)
@@ -237,7 +255,7 @@ class ShopViewModel @Inject constructor(
         }
     }
 
-    /** Buys more room in the bag (asked about first, on the workshop board). */
+    /** Buys more room in the bag, from its card. */
     fun enlargeBag() {
         clearFeedback()
         viewModelScope.launch {

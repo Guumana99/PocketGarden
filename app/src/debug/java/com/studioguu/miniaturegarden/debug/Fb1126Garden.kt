@@ -66,6 +66,28 @@ object Fb1126Garden {
     }
 
     private const val DEMOLISH_MILLIS = 50_000L
+    private const val PLAQUES_MILLIS = 90_000L
+
+    /**
+     * The three plaques of a building together (`--es garden plaques`): a white fence waiting to be
+     * unveiled (tap it), another coming down, and a sprinkler (the longest name) going into the bag,
+     * the last two ending [PLAQUES_MILLIS] after loading.
+     */
+    fun plaques(now: Long): List<GridObject> {
+        fun site(x: Int, y: Int, objectId: String, kind: WorkKind, ends: Long) = GridObject(
+            instanceId = "plaques_${x}_$y", gridX = x, gridY = y, objectId = objectId,
+            lastUpdatedTimestamp = now, workKind = kind, workStartedAt = now, workEndsAt = ends,
+        )
+        val things = listOf(
+            site(3, 3, "struct_fence_white", WorkKind.READY, now),
+            site(5, 5, "struct_fence_white", WorkKind.DEMOLISHING, now + PLAQUES_MILLIS),
+            site(7, 7, "deco_sprinkler", WorkKind.PACKING, now + PLAQUES_MILLIS),
+        )
+        val taken = things.flatMap { it.occupiedCells() }.toSet()
+        return things + (0 until FeedbackGarden.SIZE).flatMap { y -> (0 until FeedbackGarden.SIZE).map { x -> GridCell(x, y) } }
+            .filter { it !in taken }
+            .map { GridObject(instanceId = "plaques_lawn_${it.x}_${it.y}", gridX = it.x, gridY = it.y, objectId = "ground_grass", growthProgress = 1f, lastUpdatedTimestamp = now) }
+    }
 
     /**
      * The lit things for a look at night (`--es garden fb1126night`): each as built along the back,
