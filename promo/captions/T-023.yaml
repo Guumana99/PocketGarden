@@ -1,0 +1,20 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+# 見せ場：10 分後の庭の柵にことり（台本の hook_scene。3 秒）
+hook:
+  from: 0.0
+  seconds: 3.0
+  text: "始めて10分で、\nここまでできます"
+  label: false
+  text_top: 0.13
+  rewind: 0
+  punch: { at: [540, 1015], scale: 1.8 }
+outro:
+  above: "配信まであと4日"
+  extra: "フォローでほかのコツも"
+captions:
+  - { from: 0.2,  to: 4.0,  text: "①まず耕して、\n種をまく" }
+  - { from: 4.2,  to: 7.5,  text: "②待つ間に、\n小道や柵を置く" }
+  - { from: 7.8,  to: 12.4, text: "③柵があると、\nことりが来ることも" }
+  - { from: 12.7, to: 14.2, text: "花は6時間後に\n咲きます" }
+  - { from: 14.3, to: 16.5, text: "12/19 から遊べます" }
