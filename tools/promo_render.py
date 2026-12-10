@@ -230,14 +230,14 @@ def outro_png(last_frame, outro, path):
     draw.text((centre - (box[2] - box[0]) // 2 - box[0], y - box[1]), outro["title"], font=title, fill="white", stroke_width=stroke, stroke_fill=(52, 36, 20))
     y += box[3] - box[1] + 70
     lines = list(outro.get("lines", []))
-    if outro.get("above"):   # one more line just above the pill (the first pill line), per video
-        at = next((i for i, l in enumerate(lines) if isinstance(l, dict) and l.get("pill")), len(lines))
-        lines.insert(at, {"text": str(outro["above"]), "size": 52})
     if outro.get("extra"):   # the series' own line(s) just above the pill, e.g. "次のお客さんは来週" (a text or a list)
         extra = outro["extra"] if isinstance(outro["extra"], list) else str(outro["extra"]).split(chr(10))
         at = next((i for i, l in enumerate(lines) if isinstance(l, dict) and l.get("pill")), len(lines))
         for k, e in enumerate(extra):
             lines.insert(at + k, e if isinstance(e, dict) else {"text": str(e), "size": 54})
+    if outro.get("above"):   # one more line right on the pill (the first pill line), per video: the countdown
+        at = next((i for i, l in enumerate(lines) if isinstance(l, dict) and l.get("pill")), len(lines))
+        lines.insert(at, {"text": str(outro["above"]), "size": 52})
     for line in lines:
         spec = line if isinstance(line, dict) else {"text": str(line)}
         text = str(spec["text"])
@@ -514,6 +514,28 @@ def punch_in(picture, at, scale):
     return picture.resize((W, H), Image.LANCZOS, box=(left, top, left + cw, top + ch))
 
 
+# What a punch with follow: looks for (hue in degrees, saturation, value): the squirrel's orange on a green lawn.
+FOLLOW_MASKS = {"squirrel": lambda h, s, v: (h > 8) & (h < 32) & (s > 0.55) & (v > 0.35)}
+FOLLOW_BAND = (560, 1500)   # only this band of the picture's height is searched (the flowers above are left out)
+
+
+def follow_track(pictures, kind, fps):
+    """Where the walker [kind] is in each of [pictures] (x, y), for an enlarging that goes with it: the middle of
+    its colour, held where it is lost, then smoothed over half a second so that the view does not shake."""
+    points = []
+    for path in pictures:
+        im = Image.open(path).convert("RGB").crop((0, FOLLOW_BAND[0], W, FOLLOW_BAND[1])).resize((W // 4, (FOLLOW_BAND[1] - FOLLOW_BAND[0]) // 4))
+        hsv = np.array(im.convert("HSV")).astype(float)
+        ys, xs = np.nonzero(FOLLOW_MASKS[kind](hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255))
+        points.append((float(np.median(xs)) * 4, float(np.median(ys)) * 4 + FOLLOW_BAND[0]) if len(xs) > 30 else None)
+    last = next((p for p in points if p), (W / 2, H / 2))
+    for i, p in enumerate(points):
+        last = p or last
+        points[i] = last
+    half = max(1, fps // 4)
+    return [tuple(np.mean(points[max(0, i - half):i + half + 1], axis=0)) for i in range(len(points))]
+
+
 def punch_of(specs, t):
     """The (at, scale) a list of {from, to, at, scale, ramp} says for body time [t] (None when none), the scale eased in and out over [ramp] s."""
     for sp in specs or []:
@@ -523,7 +545,7 @@ def punch_of(specs, t):
             out = float(sp.get("ramp_out", ramp))
             k = min(1.0, (t - a) / ramp if ramp > 0 else 1.0, (b - t) / out if out > 0 else 1.0)
             k = k * k * (3 - 2 * k)
-            return sp["at"], 1.0 + (float(sp["scale"]) - 1.0) * k
+            return ("follow" if sp.get("follow") else sp["at"]), 1.0 + (float(sp["scale"]) - 1.0) * k
     return None
 
 
@@ -695,6 +717,15 @@ def main():
                 rewind_png(str(hook_spec["rewind_label"]), rewind_path)
                 caption_pictures.append((rewind_from, rewind_to, Image.open(rewind_path).convert("RGBA")))
         outro_picture = Image.open(outro_path).convert("RGB")
+        # punch: ... follow: <kind> (the body's and the hook's): the enlarging goes with the walker.
+        punches = caption_doc.get("punch")
+        hook_punch = (hook_spec or {}).get("punch")
+        body_track, hook_track = None, None
+        followed = next((sp["follow"] for sp in punches or [] if sp.get("follow")), None)
+        if followed:
+            body_track = follow_track(frames, followed, fps)
+        if hook_punch and hook_punch.get("follow"):
+            hook_track = follow_track([paths[i] for i in opening], hook_punch["follow"], fps)
 
         # The sound first, on its own: each file once, split into as many copies as it is heard,
         # each delayed to its cue.
@@ -723,11 +754,11 @@ def main():
                 if n < len(opening):   # the hook: its own enlarging (hook: punch: {at, scale}), held all through
                     hp = (hook_spec or {}).get("punch")
                     if hp:
-                        picture = punch_in(picture, hp["at"], float(hp["scale"]))
+                        picture = punch_in(picture, hook_track[n] if hook_track else hp["at"], float(hp["scale"]))
                 else:   # the body: punch: [{from, to, at, scale}] (body seconds)
                     hp = punch_of(caption_doc.get("punch"), (n - len(opening)) / fps)
                     if hp:
-                        picture = punch_in(picture, hp[0], hp[1])
+                        picture = punch_in(picture, body_track[n - len(opening)] if hp[0] == "follow" else hp[0], hp[1])
                 if order[n] < len(frames) and n >= len(opening):   # the recording itself (not the hook's take)
                     picture = draw_tags(picture, caption_doc.get("tags"), (n - len(opening)) / fps)
                 for start, end, caption in caption_pictures:

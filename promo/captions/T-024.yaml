@@ -1,0 +1,18 @@
+bgm: パステルハウス.mp3
+bgm_start: 4.0
+# 見せ場：雪の中、屋根に止まったことりの寄り（台本の hook_scene。3 秒）
+hook:
+  from: 0.0
+  seconds: 3.0
+  text: "雪の日の庭、見てみた"
+  label: false
+  text_top: 0.13
+  rewind: 0
+  punch: { at: [540, 1010], scale: 1.8 }
+outro:
+  above: "配信まであと3日"
+  extra: "季節の庭はフォローで"
+captions:
+  - { from: 0.3,  to: 5.0,  text: "屋根にも\n雪が積もります" }
+  - { from: 7.8,  to: 9.8, text: "夜は窓に明かり" }
+  - { from: 9.9,  to: 12.5, text: "冬の庭、好き？" }

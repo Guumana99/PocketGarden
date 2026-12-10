@@ -1,0 +1,19 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+# 見せ場：実ったいちご → 1 秒で引くと隣に井戸（台本の hook_scene で別に撮る。3 秒）
+hook:
+  from: 0.0
+  seconds: 3.0
+  text: "コメントで決まった物、\n置いてみた"
+  label: false
+  text_top: 0.13
+  rewind: 0
+outro:
+  above: "配信まであと6日"
+  extra: "最終回は 12/19 の配信日"
+captions:
+  - { from: 0.2,  to: 1.4,  text: "いちごの隣に…" }
+  - { from: 1.6,  to: 5.7,  text: "コメントで\n一番多かったのは…" }
+  - { from: 5.9,  to: 8.0,  text: "井戸！" }
+  - { from: 8.2,  to: 11.4, text: "いちご畑が、\nそれっぽくなりました" }
+  - { from: 11.8, to: 16.5, text: "最終回は 12/19。\n最後に何を見たい？" }

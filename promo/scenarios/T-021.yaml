@@ -1,0 +1,53 @@
+id: T-021
+name: diary_07
+title: ポケ庭日記 7日目（コメントで決まった井戸を置く）
+fps: 30
+seed: 121
+hook_from_end: 0
+start: { garden: new_game, season: spring_early, time_of_day: evening, weather: sunny, ui: hidden, tap_marker: true }
+# 6日目（T-017）の庭の続き。井戸を置くマス [8,7] は空けてある（ここのミントは収穫したあと。植わっている株は消さない）
+setup:
+  - &s1 { plant: { crop: tulip, cells: [[1,6],[2,6],[3,6],[4,6],[5,6],[1,7],[2,7],[3,7],[4,7],[5,7],[1,8],[2,8],[4,8],[5,8],[1,9],[2,9],[3,9],[4,9],[5,9]], colours: [red, pink, yellow] } }
+  - &s2 { grow: { area: [1,6,5,9], to_stage: 3 } }
+  - &s3 { place: { item: deco_bench, at: [3,8], flip: true } }
+  - &s4 { plant: { crop: lavender, cells: [[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5],[8,5],[6,6],[7,6]] } }
+  - &s5 { grow: { area: [1,5,8,6], to_stage: 3 } }
+  - &s6 { plant: { crop: mint, cells: [[8,6],[8,8],[8,9],[9,6],[9,7],[9,8],[9,9],[1,10],[2,10],[3,10],[4,10],[5,10],[6,10],[7,10],[8,10],[9,10],[6,9],[7,9]] } }
+  - &s7 { grow: { area: [1,6,9,10], to_stage: 3 } }
+  - &s8 { plant: { crop: strawberry, area: [6,7,7,8] } }
+  - &s9 { grow: { area: [6,7,7,8], to_stage: 3 } }
+camera: { zoom: 5.0, center: [7.7,7.2,0.2] }
+timeline:
+  - { at: 0.0,  day_label: "ポケ庭日記 7日目\n春のはじめ・夕方" }
+  # 空いたマスをタップ → 井戸の工事が始まる（ゲームと同じ覆い。井戸は 30 分で建つ）→ 0.8 秒止めて寄る
+  - { at: 1.4,  place: { item: struct_well, at: [8,7], building: true } }
+  - { at: 2.2,  camera: { zoom: 6.4, center: [8.1,7.4,0.3], over: 1.2 } }
+  - { at: 4.4,  day_label: "ポケ庭日記 7日目\n30分後" }
+  - { at: 4.8,  work_done: { cells: [[8,7]] } }
+  # タップでお披露目
+  - { at: 5.8,  unveil: { cells: [[8,7]] } }
+  - { at: 7.6,  camera: { zoom: 7.4, center: [7.3,7.3,0.3], over: 2.2 } }
+  # 中くらいの寄り（引ききらない）
+  - { at: 11.2, camera: { zoom: 3.0, center: [5.2,7.4,0.2], over: 1.8 } }
+  - { at: 13.0, camera: { zoom: 3.15, center: [5.2,7.4,0.2], over: 3.5 } }
+  - { at: 16.5, end: true }
+# 見せ場だけのテイク：実ったいちごの寄りから 1 秒で引いて、隣の井戸が見える
+hook_scene:
+  setup:
+    - *s1
+    - *s2
+    - *s3
+    - *s4
+    - *s5
+    - *s6
+    - *s7
+    - *s8
+    - *s9
+    - { place: { item: struct_well, at: [8,7] } }
+  camera: { zoom: max, center: [6.3,7.3,0.3] }
+  timeline:
+    - { at: 0.0, camera: { zoom: 6.0, center: [7.1,7.3,0.3], over: 1.1 } }
+    - { at: 1.1, camera: { zoom: 6.5, center: [7.1,7.3,0.3], over: 2.1 } }
+    - { at: 3.2, end: true }
+bgm: Cat_life.mp3
+bgm_start: 0.3

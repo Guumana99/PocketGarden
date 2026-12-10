@@ -83,6 +83,8 @@ fun PromoScene(
             gardenMap = map,
             showGrid = false,
             weather = scene.weather,
+            // A snowy day in a recording has been snowing a while: the roofs and fences carry their snow.
+            edgeSnow = if (scene.weather == WeatherType.SNOWY) 1f else 0f,
             rainGlint = { scene.glint },
             visitors = scene.visitors,
             savedView = view,

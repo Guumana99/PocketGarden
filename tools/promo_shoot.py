@@ -137,10 +137,14 @@ def main():
     if args.hook:
         hook = yaml.safe_load((ROOT / "promo/captions" / f"{args.id}.yaml").read_text(encoding="utf-8"))["hook"]
         end = float(hook["from"]) + float(hook.get("seconds", 1.6)) + 0.2
+        # `hook_scene:` (its own setup / camera / timeline over the script's): a high point filmed on its own,
+        # when the opening wants a camera move the body does not make. The hook's from: is then its second.
+        data.update(data.pop("hook_scene", None) or {})
         data["timeline"] = [cue for cue in data["timeline"]
                             if not {"day_label", "label_opacity", "end"} & set(cue) and float(cue.get("at", 0)) < end]
         data["timeline"].append({"at": end, "end": True})
         local = local.with_name(data["id"] + "-hook")
+    data.pop("hook_scene", None)
     record(args.serial, data, local, args.timeout)
 
 
