@@ -1,0 +1,20 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+# 見せ場：りすの寄り（3 秒）
+hook:
+  from: 8.5
+  seconds: 3.0
+  text: "庭に、りすが来た！"
+  label: false
+  text_top: 0.13
+  rewind: 0
+  punch: { follow: squirrel, scale: 2.3 }   # a small visitor: enlarged about it, going with it
+punch:
+  - { from: 0.0, to: 4.2,  follow: squirrel, scale: 2.3, ramp: 0, ramp_out: 1.2 }
+  - { from: 7.2, to: 11.8, follow: squirrel, scale: 2.3, ramp: 1.2, ramp_out: 0 }
+outro:
+  above: "配信まであと2日"
+  extra: "ほかのお客さんは配信後に"
+captions:
+  - { from: 3.4, to: 8.0,  text: "ひまわりと岩があると、\n来てくれます" }
+  - { from: 8.4, to: 11.8, text: "次はどんな子が\n来ると思う？" }

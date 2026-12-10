@@ -17,6 +17,7 @@ import com.studioguu.miniaturegarden.domain.model.Season
 import com.studioguu.miniaturegarden.domain.model.StructureData
 import com.studioguu.miniaturegarden.domain.model.VisitRule
 import com.studioguu.miniaturegarden.domain.model.WeatherType
+import com.studioguu.miniaturegarden.domain.model.WorkKind
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -52,6 +53,7 @@ class ScenarioPlayer(private val scenario: Scenario) {
     private data class Grow(override val at: Double, val cell: GridCell, val stage: Int, val bloomSound: String?) : Step
     private data class Reap(override val at: Double, val cell: GridCell) : Step
     private data class Place(override val at: Double, val obj: GridObject) : Step
+    private data class Work(override val at: Double, val cell: GridCell, val kind: WorkKind) : Step
     private data class Remove(override val at: Double, val cell: GridCell) : Step
     private data class SetWeather(override val at: Double, val weather: WeatherType) : Step
     private data class SetSeason(override val at: Double, val season: Season) : Step
@@ -168,10 +170,22 @@ class ScenarioPlayer(private val scenario: Scenario) {
                         isFlipped = cue.bool("flip") ?: false, lastUpdatedTimestamp = baseMillis,
                         // Lawn is grown when it is put down, as the game's is (AppDatabase migration).
                         growthProgress = if (objectId == "ground_grass") 1f else 0f,
+                        // `building: true`: it goes down as a work site, as a building does in the game,
+                        // until `work_done` and then `unveil` (the player's tap).
+                        workKind = if (cue.bool("building") == true) WorkKind.BUILDING else WorkKind.NONE,
+                        workStartedAt = if (cue.bool("building") == true) baseMillis + (t * 1000).roundToLong() else 0L,
+                        workEndsAt = if (cue.bool("building") == true) baseMillis + (t * 1000).roundToLong() + BUILD_MILLIS else 0L,
                     ))
                     taps += t to cell
                     sound("se_plant", t)
                 }
+            }
+            // The building time is over: the site stays under wraps, waiting for the tap.
+            "work_done" -> for (cell in cue.cells()) steps += Work(at, cell, WorkKind.READY)
+            "unveil" -> for (cell in cue.cells()) {
+                steps += Work(at, cell, WorkKind.NONE)
+                taps += at to cell
+                sound("se_level_up", at)
             }
             "remove" -> for ((t, cell) in spread(cue.cells(), cue.overOr(0.0))) {
                 steps += Remove(t, cell)
@@ -378,6 +392,8 @@ class ScenarioPlayer(private val scenario: Scenario) {
                 }
             }
             is Place -> put(step.obj)
+            is Work -> objects.values.firstOrNull { it.isWorking && it.gridX == step.cell.x && it.gridY == step.cell.y }
+                ?.let { site -> put(if (step.kind == WorkKind.NONE) site.withoutWork() else site.copy(workKind = step.kind)) }
             is Remove -> objects.values.filter { it.gridX == step.cell.x && it.gridY == step.cell.y && !it.isSoil }.forEach { objects.remove(it.instanceId) }
             is SetWeather -> weather = step.weather
             is SetSeason -> season = step.season
@@ -506,6 +522,8 @@ class ScenarioPlayer(private val scenario: Scenario) {
         /** The hoe's first strike turns the ground; this much later the bed is there. */
         private const val BED_AFTER = 0.25
 
+        /** The well's building time (GardenItem.STRUCT_WELL); only how far along a site looks hangs on it. */
+        private const val BUILD_MILLIS = 30L * 60 * 1000
         private const val RING_SECONDS = 0.45
         /** A plant sown `dry: true`: under the game's thirsty line (CalculateOfflineProgressUseCase.THIRSTY_THRESHOLD, 0.2). */
         private const val DRY_MOISTURE = 0.15f

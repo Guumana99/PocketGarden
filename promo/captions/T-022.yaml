@@ -1,0 +1,19 @@
+bgm: パステルハウス.mp3
+bgm_start: 4.0
+# 見せ場：赤いチューリップの間で、バラが列ごとに開いていく寄り（3 秒）
+hook:
+  from: 6.7
+  seconds: 3.0
+  text: "庭を、赤だけにしてみた"
+  label: false
+  text_top: 0.13
+  rewind: 0
+outro:
+  above: "配信まであと5日"
+  extra: "次の色はコメントで決めます"
+captions:
+  - { from: 0.1,  to: 1.5,  text: "耕して" }
+  - { from: 1.8,  to: 4.0,  text: "赤い花だけ\n植えます" }
+  - { from: 6.2,  to: 9.8,  text: "赤だけにしたら…" }
+  - { from: 10.0, to: 11.8, text: "ちょうちょが\n来ました" }
+  - { from: 11.9, to: 14.5, text: "次の一色はコメントで。\nピンク？青？" }
