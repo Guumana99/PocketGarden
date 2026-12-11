@@ -14,7 +14,9 @@ timeline:
   - { at: 0.5,  till: { cells: [[4,5],[5,5],[6,5]], over: 0.9 } }
   - { at: 1.9,  plant: { crop: tulip, cells: [[4,5],[5,5],[6,5]], over: 0.9, colours: [red, yellow, pink] } }
   # ② 待つ間に、小道や物を置く
-  - { at: 4.2,  place: { item: ground_cobblestone, cells: [[5,6],[5,7]], over: 0.5 } }
+  # 小道が字幕の上に全部映るように、少し引いて上へ寄せる
+  - { at: 3.4,  camera: { zoom: 4.2, center: [6.3,5.9,0.2], over: 0.7 } }
+  - { at: 4.2,  place: { item: floor_cobblestone, cells: [[5,6],[5,7]], over: 0.5 } }
   - { at: 5.2,  place: { item: ground_flowers, cells: [[5,4],[6,4]], over: 0.5 } }
   - { at: 6.2,  place: { item: struct_fence, cells: [[4,3],[5,3],[6,3]], over: 0.9 } }
   # ③ ことり（柵 3 つ。ゲームでは 5 分ごとのくじ）。中くらいの寄りで来て、止まってから少し寄る
@@ -32,7 +34,7 @@ timeline:
 hook_scene:
   setup:
     - { plant: { crop: tulip, cells: [[4,5],[5,5],[6,5]], colours: [red, yellow, pink] } }
-    - { place: { item: ground_cobblestone, cells: [[5,6],[5,7]] } }
+    - { place: { item: floor_cobblestone, cells: [[5,6],[5,7]] } }
     - { place: { item: ground_flowers, cells: [[5,4],[6,4]] } }
     - { place: { item: struct_fence, cells: [[4,3],[5,3],[6,3]] } }
   camera: { zoom: max, center: [5,4.0,0.2] }
