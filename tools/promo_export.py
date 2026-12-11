@@ -41,14 +41,20 @@ def main():
     out = pathlib.Path(args.to) / "raw" / args.id
     out.mkdir(parents=True, exist_ok=True)
     encode(src, cues["fps"], out / "body.mp4")
+    hook_cues = None
+    (out / "hook.mp4").unlink(missing_ok=True)   # none left over from an earlier export
     hook_dir = src.with_name(args.id + "-hook")
     if (edit.get("hook") or {}).get("label", True) is False:
         if not hook_dir.exists():
             sys.exit(f"{hook_dir} missing: python tools/promo_shoot.py {args.id} --hook")
         encode(hook_dir, cues["fps"], out / "hook.mp4")
+        # The hook take has its own sounds: without them edit.py would lay the body's over the opening.
+        hook_cues = json.loads((hook_dir / "cues.json").read_text(encoding="utf-8"))
     shot = {"id": args.id, "name": script.get("name") or "promo", "title": script.get("title"), "fps": cues["fps"],
             "hook_from_end": script.get("hook_from_end", 0.0), "bgm": script.get("bgm"),
             "bgm_start": script.get("bgm_start", 0.0), "cues": cues, "edit": edit}
+    if hook_cues:
+        shot["hook_cues"] = hook_cues
     (out / "shot.json").write_text(json.dumps(shot, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"packed {out} ({(out / 'body.mp4').stat().st_size / 1e6:.1f} MB)")
 
