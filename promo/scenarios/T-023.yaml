@@ -1,0 +1,45 @@
+id: T-023
+name: tips_01_first10min
+title: 遊び方のコツ No.1 最初の10分でやること
+fps: 30
+seed: 123
+hook_from_end: 0
+# 始めたての庭：コイン 100 と、はじめのおくりもののチューリップの種 3 つ。
+# 置くのは はじめから売っている物だけ：柵 15×3、野の花 15×2、石だたみ 10×2 ＝ 95 コイン
+start: { garden: new_game, season: spring, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true }
+camera: { zoom: 6.4, center: [5,5.0,0.2] }
+timeline:
+  - { at: 0.0,  day_label: "遊び方のコツ No.1\n始めて すぐ" }
+  # ① 耕して種をまく
+  - { at: 0.5,  till: { cells: [[4,5],[5,5],[6,5]], over: 0.9 } }
+  - { at: 1.9,  plant: { crop: tulip, cells: [[4,5],[5,5],[6,5]], over: 0.9, colours: [red, yellow, pink] } }
+  # ② 待つ間に、小道や物を置く
+  # 小道が字幕の上に全部映るように、少し引いて上へ寄せる
+  - { at: 3.4,  camera: { zoom: 4.2, center: [6.3,5.9,0.2], over: 0.7 } }
+  - { at: 4.2,  place: { item: floor_cobblestone, cells: [[5,6],[5,7]], over: 0.5 } }
+  - { at: 5.2,  place: { item: ground_flowers, cells: [[5,4],[6,4]], over: 0.5 } }
+  - { at: 6.2,  place: { item: struct_fence, cells: [[4,3],[5,3],[6,3]], over: 0.9 } }
+  # ③ ことり（柵 3 つ。ゲームでは 5 分ごとのくじ）。中くらいの寄りで来て、止まってから少し寄る
+  - { at: 7.6,  day_label: "遊び方のコツ No.1\n10分後" }
+  - { at: 7.4,  camera: { zoom: 5.6, center: [5,4.3,0.2], over: 0.8 } }
+  - { at: 10.0, creature: { kind: bird, count: 1, from: outside_left, land_on: [[5,4]], stay: 1.8 } }
+  - { at: 10.1, camera: { zoom: 8.0, center: [5,4.1,0.2], over: 1.0 } }
+  # 花は 6 時間後
+  - { at: 12.3, camera: { zoom: 6.4, center: [5,4.8,0.2], over: 0.7 } }
+  - { at: 12.7, day_label: "遊び方のコツ No.1\n6時間後" }
+  - { at: 13.0, grow: { cells: [[4,5],[5,5],[6,5]], to_stage: 3, over: 0.8 } }
+  - { at: 14.0, camera: { zoom: 7.0, center: [5,4.7,0.3], over: 2.5 } }
+  - { at: 16.5, end: true }
+# 見せ場だけのテイク：10 分後の庭。柵のことりの寄り
+hook_scene:
+  setup:
+    - { plant: { crop: tulip, cells: [[4,5],[5,5],[6,5]], colours: [red, yellow, pink] } }
+    - { place: { item: floor_cobblestone, cells: [[5,6],[5,7]] } }
+    - { place: { item: ground_flowers, cells: [[5,4],[6,4]] } }
+    - { place: { item: struct_fence, cells: [[4,3],[5,3],[6,3]] } }
+  camera: { zoom: max, center: [5,4.0,0.2] }
+  timeline:
+    - { at: -0.6, creature: { kind: bird, count: 1, from: outside_left, land_on: [[5,4]], stay: 8.0 } }
+    - { at: 3.2, end: true }
+bgm: Cat_life.mp3
+bgm_start: 0.3
