@@ -10,7 +10,6 @@ hook:
   rewind: 0
   punch: { follow: squirrel, scale: 2.3 }   # a small visitor: enlarged about it, going with it
 punch:
-  - { from: 0.0, to: 4.2,  follow: squirrel, scale: 2.3, ramp: 0, ramp_out: 1.2 }
   - { from: 7.2, to: 11.8, follow: squirrel, scale: 2.3, ramp: 1.2, ramp_out: 0 }
 outro:
   above: "配信まであと2日"
