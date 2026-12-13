@@ -545,8 +545,16 @@ def punch_of(specs, t):
             out = float(sp.get("ramp_out", ramp))
             k = min(1.0, (t - a) / ramp if ramp > 0 else 1.0, (b - t) / out if out > 0 else 1.0)
             k = k * k * (3 - 2 * k)
-            return ("follow" if sp.get("follow") else sp["at"]), 1.0 + (float(sp["scale"]) - 1.0) * k
+            return ("follow" if sp.get("follow") else sp["at"]), 1.0 + (float(sp["scale"]) - 1.0) * k, sp.get("keep")
     return None
+
+
+def keep_board(enlarged, picture, box):
+    """[enlarged] with the part [box] (x0, y0, x1, y1) of the unenlarged [picture] back in its place, corners rounded:
+    the day_label board, which an enlarging would otherwise lose. The enlarged area must start outside the board."""
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(tuple(box), radius=32, fill=255)
+    return Image.composite(picture, enlarged, mask)
 
 
 def contact_sheet(frames, fps, hook, path, columns=6, captions=(), tags=None):
@@ -758,7 +766,8 @@ def main():
                 else:   # the body: punch: [{from, to, at, scale}] (body seconds)
                     hp = punch_of(caption_doc.get("punch"), (n - len(opening)) / fps)
                     if hp:
-                        picture = punch_in(picture, body_track[n - len(opening)] if hp[0] == "follow" else hp[0], hp[1])
+                        enlarged = punch_in(picture, body_track[n - len(opening)] if hp[0] == "follow" else hp[0], hp[1])
+                        picture = keep_board(enlarged, picture, hp[2]) if hp[2] else enlarged
                 if order[n] < len(frames) and n >= len(opening):   # the recording itself (not the hook's take)
                     picture = draw_tags(picture, caption_doc.get("tags"), (n - len(opening)) / fps)
                 for start, end, caption in caption_pictures:
