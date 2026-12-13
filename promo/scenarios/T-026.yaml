@@ -1,0 +1,397 @@
+id: T-026
+name: eve
+title: 明日20時配信
+fps: 30
+hook_from_end: 0
+# 場面ごとに撮ってつなぐ。各場面の庭は元の台本の setup（T-003・002・020・004・010・007・024）。いちごは T-014 に無いので T-004
+parts:
+- seed: 11
+  start: {garden: new_game, season: spring, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: false}
+  setup:
+  - place:
+      item: struct_cottage
+      at: [4, 2]
+  - plant:
+      crop: tulip
+      area: [2, 6, 8, 8]
+      colours: [red, pink, yellow, white, purple]
+  - grow:
+      area: [2, 6, 8, 8]
+      to_stage: 3
+  camera:
+    zoom: max
+    center: [5.2, 3, 1.92]
+  timeline:
+  - at: -0.8
+    creature:
+      kind: bird
+      count: 1
+      from: outside_left
+      land_on:
+      - [5, 3]
+      stay: 10.0
+  - {at: 2.0, end: true}
+- seed: 7
+  start: {garden: new_game, season: spring_early, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true}
+  camera:
+    zoom: 4.6
+    center: [5, 7]
+  timeline:
+  - at: 0.0
+    till:
+      area: [4, 6, 6, 8]
+      over: 0.8
+  - at: 1.1
+    plant:
+      crop: tulip
+      area: [4, 6, 6, 8]
+      over: 1.0
+      colours: [red, pink, yellow]
+  - {at: 2.5, end: true}
+- seed: 120
+  start: {garden: new_game, season: summer, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true}
+  setup:
+  - place:
+      item: ground_grass
+      cells:
+      - [0, 0]
+      - [1, 0]
+      - [2, 0]
+      - [3, 0]
+      - [4, 0]
+      - [5, 0]
+      - [6, 0]
+      - [7, 0]
+      - [8, 0]
+      - [9, 0]
+      - [10, 0]
+      - [0, 1]
+      - [1, 1]
+      - [2, 1]
+      - [3, 1]
+      - [4, 1]
+      - [5, 1]
+      - [6, 1]
+      - [7, 1]
+      - [8, 1]
+      - [9, 1]
+      - [10, 1]
+      - [0, 2]
+      - [1, 2]
+      - [9, 2]
+      - [10, 2]
+      - [0, 3]
+      - [1, 3]
+      - [9, 3]
+      - [10, 3]
+      - [0, 4]
+      - [1, 4]
+      - [9, 4]
+      - [10, 4]
+      - [0, 5]
+      - [1, 5]
+      - [9, 5]
+      - [10, 5]
+      - [0, 6]
+      - [1, 6]
+      - [9, 6]
+      - [10, 6]
+      - [0, 7]
+      - [1, 7]
+      - [9, 7]
+      - [10, 7]
+      - [0, 8]
+      - [1, 8]
+      - [9, 8]
+      - [10, 8]
+      - [0, 9]
+      - [1, 9]
+      - [9, 9]
+      - [10, 9]
+      - [0, 10]
+      - [1, 10]
+      - [2, 10]
+      - [3, 10]
+      - [4, 10]
+      - [5, 10]
+      - [6, 10]
+      - [7, 10]
+      - [8, 10]
+      - [9, 10]
+      - [10, 10]
+  - till:
+      area: [2, 2, 8, 9]
+  - plant:
+      crop: lavender
+      area: [2, 2, 2, 9]
+  - plant:
+      crop: lavender
+      area: [3, 2, 3, 9]
+  - plant:
+      crop: lavender
+      area: [4, 2, 4, 9]
+  - plant:
+      crop: lavender
+      area: [6, 2, 6, 9]
+  - plant:
+      crop: lavender
+      area: [7, 2, 7, 9]
+  - plant:
+      crop: lavender
+      area: [8, 2, 8, 9]
+  - grow:
+      area: [2, 2, 2, 9]
+      to_stage: 3
+  - grow:
+      area: [3, 2, 3, 9]
+      to_stage: 3
+  - grow:
+      area: [4, 2, 4, 9]
+      to_stage: 3
+  - grow:
+      area: [6, 2, 6, 9]
+      to_stage: 3
+  - grow:
+      area: [7, 2, 7, 9]
+      to_stage: 3
+  - grow:
+      area: [8, 2, 8, 9]
+      to_stage: 3
+  camera:
+    zoom: 5.0
+    center: [5, 5.5, 0.5]
+  timeline:
+  - at: 0.0
+    camera:
+      zoom: 6.2
+      center: [5, 5.5, 0.5]
+      over: 2.5
+  - {at: 2.5, end: true}
+- seed: 21
+  start: {garden: new_game, season: spring_early, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true}
+  setup:
+  - till:
+      area: [4, 5, 6, 7]
+  - till:
+      area: [4, 5, 6, 7]
+      ridged: true
+  - plant:
+      crop: strawberry
+      area: [4, 5, 6, 7]
+  - grow:
+      area: [4, 5, 6, 7]
+      to_stage: 3
+  camera:
+    zoom: 6.5
+    center: [5, 6, 0.3]
+  timeline:
+  - at: 0.3
+    harvest:
+      area: [4, 5, 6, 7]
+      over: 1.8
+  - {at: 2.5, end: true}
+- seed: 104
+  start: {garden: new_game, season: spring_early, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true}
+  setup:
+  - plant:
+      crop: tulip
+      area: [1, 6, 5, 9]
+      colours: [red, pink, yellow]
+  - grow:
+      area: [1, 6, 5, 9]
+      to_stage: 3
+  - plant:
+      crop: mint
+      area: [3, 9, 5, 9]
+  - plant:
+      crop: mint
+      cells:
+      - [4, 8]
+  - grow:
+      area: [3, 9, 5, 9]
+      to_stage: 2
+  - grow:
+      cells:
+      - [4, 8]
+      to_stage: 2
+  - remove:
+      cells:
+      - [3, 8]
+  - place:
+      item: deco_bench
+      at: [3, 8]
+      flip: true
+  camera:
+    zoom: 8
+    center: [3.5, 8.4, 0.2]
+  timeline:
+  - at: 0.8
+    creature:
+      kind: bird
+      count: 1
+      from: outside_left
+      land_on:
+      - [3, 8]
+      stay: 10.0
+  - {at: 2.5, end: true}
+- seed: 52
+  start: {garden: new_game, season: autumn, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: false}
+  setup:
+  - till:
+      area: [2, 2, 8, 8]
+  - plant:
+      crop: cosmos
+      area: [2, 2, 8, 8]
+  - grow:
+      area: [2, 2, 8, 8]
+      to_stage: 3
+  camera:
+    zoom: 4.4
+    center: [5, 5, 0.4]
+  timeline:
+  - at: 0.0
+    camera:
+      zoom: 5.0
+      center: [5, 5, 0.4]
+      over: 2.5
+  - {at: 2.5, end: true}
+- seed: 124
+  start: {garden: new_game, season: winter, time_of_day: day, weather: snowy, ui: hidden, tap_marker: false}
+  setup:
+  - place:
+      item: ground_grass
+      cells:
+      - [0, 0]
+      - [1, 0]
+      - [2, 0]
+      - [3, 0]
+      - [4, 0]
+      - [5, 0]
+      - [6, 0]
+      - [7, 0]
+      - [8, 0]
+      - [9, 0]
+      - [10, 0]
+      - [0, 1]
+      - [1, 1]
+      - [2, 1]
+      - [3, 1]
+      - [4, 1]
+      - [5, 1]
+      - [6, 1]
+      - [7, 1]
+      - [8, 1]
+      - [9, 1]
+      - [10, 1]
+      - [0, 2]
+      - [1, 2]
+      - [2, 2]
+      - [3, 2]
+      - [7, 2]
+      - [8, 2]
+      - [9, 2]
+      - [10, 2]
+      - [0, 3]
+      - [1, 3]
+      - [2, 3]
+      - [3, 3]
+      - [7, 3]
+      - [8, 3]
+      - [9, 3]
+      - [10, 3]
+      - [0, 4]
+      - [1, 4]
+      - [2, 4]
+      - [3, 4]
+      - [7, 4]
+      - [8, 4]
+      - [9, 4]
+      - [10, 4]
+      - [0, 5]
+      - [1, 5]
+      - [2, 5]
+      - [3, 5]
+      - [4, 5]
+      - [6, 5]
+      - [7, 5]
+      - [8, 5]
+      - [9, 5]
+      - [10, 5]
+      - [0, 6]
+      - [1, 6]
+      - [2, 6]
+      - [8, 6]
+      - [9, 6]
+      - [10, 6]
+      - [0, 7]
+      - [1, 7]
+      - [2, 7]
+      - [8, 7]
+      - [9, 7]
+      - [10, 7]
+      - [0, 8]
+      - [1, 8]
+      - [2, 8]
+      - [8, 8]
+      - [9, 8]
+      - [10, 8]
+      - [0, 9]
+      - [1, 9]
+      - [2, 9]
+      - [3, 9]
+      - [4, 9]
+      - [6, 9]
+      - [7, 9]
+      - [8, 9]
+      - [9, 9]
+      - [10, 9]
+      - [0, 10]
+      - [1, 10]
+      - [2, 10]
+      - [3, 10]
+      - [4, 10]
+      - [5, 10]
+      - [6, 10]
+      - [7, 10]
+      - [8, 10]
+      - [9, 10]
+      - [10, 10]
+  - place:
+      item: struct_cottage
+      at: [4, 2]
+  - place:
+      item: floor_cobblestone
+      cells:
+      - [5, 5]
+      - [5, 6]
+      - [5, 7]
+      - [5, 8]
+      - [5, 9]
+  - plant:
+      crop: snowdrop
+      cells:
+      - [3, 6]
+      - [4, 6]
+      - [6, 6]
+      - [7, 6]
+      - [3, 7]
+      - [4, 7]
+      - [6, 7]
+      - [7, 7]
+      - [3, 8]
+      - [4, 8]
+      - [6, 8]
+      - [7, 8]
+  - grow:
+      area: [3, 6, 7, 8]
+      to_stage: 3
+  camera:
+    zoom: 3.6
+    center: [5.9, 4.0, 0.7]
+  timeline:
+  - at: 0.0
+    camera:
+      zoom: 4.4
+      center: [5.85, 3.7, 0.9]
+      over: 2.9
+  - {at: 2.9, end: true}

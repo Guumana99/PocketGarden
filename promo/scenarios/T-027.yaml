@@ -1,0 +1,700 @@
+id: T-027
+name: diary_final
+title: ポケ庭日記 最終回・今日から遊べます
+fps: 30
+hook_from_end: 0
+# 完成した庭（T-021）→ 1日目〜7日目の一手 → 完成した庭。1日分は約 1.4 秒（4.5〜13.0 秒の枠に合わせた）
+parts:
+- seed: 121
+  start: {garden: new_game, season: spring_early, time_of_day: day, weather: sunny, ui: hidden, tap_marker: false}
+  setup:
+  - plant:
+      crop: tulip
+      cells:
+      - [1, 6]
+      - [2, 6]
+      - [3, 6]
+      - [4, 6]
+      - [5, 6]
+      - [1, 7]
+      - [2, 7]
+      - [3, 7]
+      - [4, 7]
+      - [5, 7]
+      - [1, 8]
+      - [2, 8]
+      - [4, 8]
+      - [5, 8]
+      - [1, 9]
+      - [2, 9]
+      - [3, 9]
+      - [4, 9]
+      - [5, 9]
+      colours: [red, pink, yellow]
+  - grow:
+      area: [1, 6, 5, 9]
+      to_stage: 3
+  - place:
+      item: deco_bench
+      at: [3, 8]
+      flip: true
+  - plant:
+      crop: lavender
+      cells:
+      - [1, 5]
+      - [2, 5]
+      - [3, 5]
+      - [4, 5]
+      - [5, 5]
+      - [6, 5]
+      - [7, 5]
+      - [8, 5]
+      - [6, 6]
+      - [7, 6]
+  - grow:
+      area: [1, 5, 8, 6]
+      to_stage: 3
+  - plant:
+      crop: mint
+      cells:
+      - [8, 6]
+      - [8, 8]
+      - [8, 9]
+      - [9, 6]
+      - [9, 7]
+      - [9, 8]
+      - [9, 9]
+      - [1, 10]
+      - [2, 10]
+      - [3, 10]
+      - [4, 10]
+      - [5, 10]
+      - [6, 10]
+      - [7, 10]
+      - [8, 10]
+      - [9, 10]
+      - [6, 9]
+      - [7, 9]
+  - grow:
+      area: [1, 6, 9, 10]
+      to_stage: 3
+  - plant:
+      crop: strawberry
+      area: [6, 7, 7, 8]
+  - grow:
+      area: [6, 7, 7, 8]
+      to_stage: 3
+  - place:
+      item: struct_well
+      at: [8, 7]
+  camera:
+    zoom: max
+    center: [6.45, 6.75, 0.4]
+  timeline:
+  - {at: 0.0, day_label: ポケ庭日記 最終回}
+  - at: -0.3
+    creature:
+      kind: butterfly
+      count: 1
+      from: outside_top
+      land_on:
+      - [6, 6]
+      stay: 40.0
+  - at: 1.2
+    creature:
+      kind: butterfly
+      count: 1
+      from: outside_top
+      land_on:
+      - [5, 7]
+      stay: 40.0
+      from_distance: 4
+  - at: 2.0
+    creature:
+      kind: butterfly
+      count: 1
+      from: outside_top
+      land_on:
+      - [7, 6]
+      stay: 40.0
+      from_distance: 4
+  - at: 2.8
+    creature:
+      kind: butterfly
+      count: 1
+      from: outside_top
+      land_on:
+      - [5, 8]
+      stay: 40.0
+      from_distance: 4
+  - at: 0.3
+    camera:
+      zoom: 5.4
+      center: [6.1, 7.2, 0.3]
+      over: 2.7
+  - {at: 3.0, end: true}
+- seed: 7
+  start: {garden: new_game, season: spring_early, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true}
+  setup:
+  - till:
+      area: [4, 6, 6, 8]
+  camera:
+    zoom: 4.2
+    center: [5, 7]
+  timeline:
+  - {at: 0.0, day_label: 1日目}
+  - at: 0.1
+    plant:
+      crop: tulip
+      area: [4, 6, 6, 8]
+      over: 1.0
+      colours: [red, pink, yellow]
+  - {at: 1.5, end: true}
+- seed: 31
+  start: {garden: new_game, season: spring_early, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true}
+  setup:
+  - plant:
+      crop: tulip
+      area: [4, 6, 6, 8]
+      colours: [red, pink, yellow]
+  - grow:
+      area: [4, 6, 6, 8]
+      to_stage: 2
+  - till:
+      area: [7, 6, 8, 8]
+      ridged: true
+  camera:
+    zoom: 3.0
+    center: [6, 7]
+  timeline:
+  - {at: 0.0, day_label: 2日目}
+  - at: 0.2
+    plant:
+      crop: mint
+      area: [7, 6, 8, 8]
+      over: 0.8
+  - {at: 1.4, end: true}
+- seed: 93
+  start: {garden: new_game, season: spring_early, time_of_day: morning, weather: rainy, ui: hidden, tap_marker: true}
+  setup:
+  - plant:
+      crop: tulip
+      area: [4, 6, 6, 8]
+      colours: [red, pink, yellow]
+  - grow:
+      area: [4, 6, 6, 8]
+      to_stage: 3
+  - plant:
+      crop: mint
+      area: [7, 6, 8, 8]
+  - till:
+      area: [4, 9, 8, 9]
+  camera:
+    zoom: 2.8
+    center: [6, 8]
+  timeline:
+  - {at: 0.0, day_label: 3日目}
+  - at: 0.2
+    plant:
+      crop: lavender
+      area: [4, 9, 8, 9]
+      over: 0.8
+  - {at: 1.4, end: true}
+- seed: 104
+  start: {garden: new_game, season: spring_early, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true}
+  setup:
+  - plant:
+      crop: tulip
+      area: [1, 6, 5, 9]
+      colours: [red, pink, yellow]
+  - grow:
+      area: [1, 6, 5, 9]
+      to_stage: 3
+  - plant:
+      crop: mint
+      area: [3, 9, 5, 9]
+  - plant:
+      crop: mint
+      cells:
+      - [4, 8]
+  - grow:
+      area: [3, 9, 5, 9]
+      to_stage: 2
+  - grow:
+      cells:
+      - [4, 8]
+      to_stage: 2
+  - remove:
+      cells:
+      - [3, 8]
+  camera:
+    zoom: 8.5
+    center: [3.5, 8.4, 0.2]
+  timeline:
+  - {at: 0.0, day_label: 4日目}
+  - at: 0.1
+    place:
+      item: deco_bench
+      at: [3, 8]
+      flip: true
+  - at: 0.7
+    creature:
+      kind: bird
+      count: 1
+      from: outside_left
+      land_on:
+      - [3, 8]
+      stay: 10.0
+  - {at: 1.4, end: true}
+- seed: 115
+  start: {garden: new_game, season: spring_early, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true}
+  setup:
+  - plant:
+      crop: tulip
+      cells:
+      - [1, 6]
+      - [2, 6]
+      - [3, 6]
+      - [4, 6]
+      - [5, 6]
+      - [1, 7]
+      - [2, 7]
+      - [3, 7]
+      - [4, 7]
+      - [5, 7]
+      - [1, 8]
+      - [2, 8]
+      - [4, 8]
+      - [5, 8]
+      - [1, 9]
+      - [2, 9]
+      - [3, 9]
+      - [4, 9]
+      - [5, 9]
+      colours: [red, pink, yellow]
+  - grow:
+      area: [1, 6, 5, 9]
+      to_stage: 3
+  - place:
+      item: deco_bench
+      at: [3, 8]
+      flip: true
+  - plant:
+      crop: lavender
+      cells:
+      - [1, 5]
+      - [2, 5]
+      - [3, 5]
+      - [4, 5]
+      - [5, 5]
+      - [6, 5]
+      - [7, 5]
+      - [8, 5]
+      - [6, 6]
+      - [7, 6]
+  - grow:
+      area: [1, 5, 8, 6]
+      to_stage: 3
+  - plant:
+      crop: mint
+      cells:
+      - [8, 6]
+      - [8, 7]
+      - [8, 8]
+      - [8, 9]
+      - [9, 6]
+      - [9, 7]
+      - [9, 8]
+      - [9, 9]
+      - [1, 10]
+      - [2, 10]
+      - [3, 10]
+      - [4, 10]
+      - [5, 10]
+      - [6, 10]
+      - [7, 10]
+      - [8, 10]
+      - [9, 10]
+      - [6, 9]
+      - [7, 9]
+  - grow:
+      area: [1, 6, 9, 10]
+      to_stage: 3
+  - till:
+      cells:
+      - [6, 7]
+      - [7, 7]
+      - [6, 8]
+      - [7, 8]
+      ridged: true
+  - plant:
+      crop: strawberry
+      cells:
+      - [6, 7]
+      - [7, 7]
+      - [6, 8]
+      - [7, 8]
+  - grow:
+      cells:
+      - [6, 7]
+      - [7, 7]
+      - [6, 8]
+      - [7, 8]
+      to_stage: 2
+  camera:
+    zoom: 7.0
+    center: [6.5, 7.5, 0.2]
+  timeline:
+  - {at: 0.0, day_label: 5日目}
+  - at: 0.2
+    grow:
+      cells:
+      - [6, 8]
+      to_stage: 3
+  - at: 0.42000000000000004
+    grow:
+      cells:
+      - [7, 7]
+      to_stage: 3
+  - at: 0.64
+    grow:
+      cells:
+      - [6, 7]
+      to_stage: 3
+  - at: 0.8600000000000001
+    grow:
+      cells:
+      - [7, 8]
+      to_stage: 3
+  - {at: 1.4, end: true}
+- seed: 115
+  start: {garden: new_game, season: spring_early, time_of_day: day, weather: sunny, ui: hidden, tap_marker: true}
+  setup:
+  - plant:
+      crop: tulip
+      cells:
+      - [1, 6]
+      - [2, 6]
+      - [3, 6]
+      - [4, 6]
+      - [5, 6]
+      - [1, 7]
+      - [2, 7]
+      - [3, 7]
+      - [4, 7]
+      - [5, 7]
+      - [1, 8]
+      - [2, 8]
+      - [4, 8]
+      - [5, 8]
+      - [1, 9]
+      - [2, 9]
+      - [3, 9]
+      - [4, 9]
+      - [5, 9]
+      colours: [red, pink, yellow]
+  - grow:
+      area: [1, 6, 5, 9]
+      to_stage: 3
+  - place:
+      item: deco_bench
+      at: [3, 8]
+      flip: true
+  - plant:
+      crop: lavender
+      cells:
+      - [1, 5]
+      - [2, 5]
+      - [3, 5]
+      - [4, 5]
+      - [5, 5]
+      - [6, 5]
+      - [7, 5]
+      - [8, 5]
+      - [6, 6]
+      - [7, 6]
+  - grow:
+      area: [1, 5, 8, 6]
+      to_stage: 3
+  - plant:
+      crop: mint
+      cells:
+      - [8, 6]
+      - [8, 7]
+      - [8, 8]
+      - [8, 9]
+      - [9, 6]
+      - [9, 7]
+      - [9, 8]
+      - [9, 9]
+      - [1, 10]
+      - [2, 10]
+      - [3, 10]
+      - [4, 10]
+      - [5, 10]
+      - [6, 10]
+      - [7, 10]
+      - [8, 10]
+      - [9, 10]
+      - [6, 9]
+      - [7, 9]
+  - grow:
+      area: [1, 6, 9, 10]
+      to_stage: 3
+  - plant:
+      crop: strawberry
+      area: [6, 7, 7, 8]
+  - grow:
+      area: [6, 7, 7, 8]
+      to_stage: 3
+  camera:
+    zoom: 7.0
+    center: [6.5, 7.5, 0.2]
+  timeline:
+  - {at: 0.0, day_label: 6日目}
+  - at: 0.15
+    harvest:
+      cells:
+      - [6, 8]
+  - at: 0.4
+    harvest:
+      cells:
+      - [6, 7]
+  - at: 0.65
+    harvest:
+      cells:
+      - [7, 8]
+  - at: 0.9
+    harvest:
+      cells:
+      - [7, 7]
+  - {at: 1.4, end: true}
+- seed: 121
+  start: {garden: new_game, season: spring_early, time_of_day: evening, weather: sunny, ui: hidden, tap_marker: true}
+  setup:
+  - plant:
+      crop: tulip
+      cells:
+      - [1, 6]
+      - [2, 6]
+      - [3, 6]
+      - [4, 6]
+      - [5, 6]
+      - [1, 7]
+      - [2, 7]
+      - [3, 7]
+      - [4, 7]
+      - [5, 7]
+      - [1, 8]
+      - [2, 8]
+      - [4, 8]
+      - [5, 8]
+      - [1, 9]
+      - [2, 9]
+      - [3, 9]
+      - [4, 9]
+      - [5, 9]
+      colours: [red, pink, yellow]
+  - grow:
+      area: [1, 6, 5, 9]
+      to_stage: 3
+  - place:
+      item: deco_bench
+      at: [3, 8]
+      flip: true
+  - plant:
+      crop: lavender
+      cells:
+      - [1, 5]
+      - [2, 5]
+      - [3, 5]
+      - [4, 5]
+      - [5, 5]
+      - [6, 5]
+      - [7, 5]
+      - [8, 5]
+      - [6, 6]
+      - [7, 6]
+  - grow:
+      area: [1, 5, 8, 6]
+      to_stage: 3
+  - plant:
+      crop: mint
+      cells:
+      - [8, 6]
+      - [8, 8]
+      - [8, 9]
+      - [9, 6]
+      - [9, 7]
+      - [9, 8]
+      - [9, 9]
+      - [1, 10]
+      - [2, 10]
+      - [3, 10]
+      - [4, 10]
+      - [5, 10]
+      - [6, 10]
+      - [7, 10]
+      - [8, 10]
+      - [9, 10]
+      - [6, 9]
+      - [7, 9]
+  - grow:
+      area: [1, 6, 9, 10]
+      to_stage: 3
+  - plant:
+      crop: strawberry
+      area: [6, 7, 7, 8]
+  - grow:
+      area: [6, 7, 7, 8]
+      to_stage: 3
+  - place:
+      item: struct_well
+      at: [8, 7]
+      building: true
+  - work_done:
+      cells:
+      - [8, 7]
+  camera:
+    zoom: 5.5
+    center: [7.7, 7.2, 0.3]
+  timeline:
+  - {at: 0.0, day_label: 7日目}
+  - at: 0.25
+    unveil:
+      cells:
+      - [8, 7]
+  - {at: 1.5, end: true}
+- seed: 121
+  start: {garden: new_game, season: spring_early, time_of_day: day, weather: sunny, ui: hidden, tap_marker: false}
+  setup:
+  - plant:
+      crop: tulip
+      cells:
+      - [1, 6]
+      - [2, 6]
+      - [3, 6]
+      - [4, 6]
+      - [5, 6]
+      - [1, 7]
+      - [2, 7]
+      - [3, 7]
+      - [4, 7]
+      - [5, 7]
+      - [1, 8]
+      - [2, 8]
+      - [4, 8]
+      - [5, 8]
+      - [1, 9]
+      - [2, 9]
+      - [3, 9]
+      - [4, 9]
+      - [5, 9]
+      colours: [red, pink, yellow]
+  - grow:
+      area: [1, 6, 5, 9]
+      to_stage: 3
+  - place:
+      item: deco_bench
+      at: [3, 8]
+      flip: true
+  - plant:
+      crop: lavender
+      cells:
+      - [1, 5]
+      - [2, 5]
+      - [3, 5]
+      - [4, 5]
+      - [5, 5]
+      - [6, 5]
+      - [7, 5]
+      - [8, 5]
+      - [6, 6]
+      - [7, 6]
+  - grow:
+      area: [1, 5, 8, 6]
+      to_stage: 3
+  - plant:
+      crop: mint
+      cells:
+      - [8, 6]
+      - [8, 8]
+      - [8, 9]
+      - [9, 6]
+      - [9, 7]
+      - [9, 8]
+      - [9, 9]
+      - [1, 10]
+      - [2, 10]
+      - [3, 10]
+      - [4, 10]
+      - [5, 10]
+      - [6, 10]
+      - [7, 10]
+      - [8, 10]
+      - [9, 10]
+      - [6, 9]
+      - [7, 9]
+  - grow:
+      area: [1, 6, 9, 10]
+      to_stage: 3
+  - plant:
+      crop: strawberry
+      area: [6, 7, 7, 8]
+  - grow:
+      area: [6, 7, 7, 8]
+      to_stage: 3
+  - place:
+      item: struct_well
+      at: [8, 7]
+  camera:
+    zoom: 6.5
+    center: [3.4, 7.6, 0.3]
+  timeline:
+  - at: -0.5
+    creature:
+      kind: butterfly
+      count: 1
+      from: outside_top
+      land_on:
+      - [2, 7]
+      stay: 40.0
+  - at: -0.3
+    creature:
+      kind: butterfly
+      count: 1
+      from: outside_top
+      land_on:
+      - [4, 7]
+      stay: 40.0
+  - at: 0.0
+    creature:
+      kind: butterfly
+      count: 1
+      from: outside_top
+      land_on:
+      - [5, 7]
+      stay: 40.0
+  - at: 3.0
+    creature:
+      kind: butterfly
+      count: 1
+      from: outside_left
+      land_on:
+      - [6, 6]
+      stay: 40.0
+      from_distance: 5
+  - at: 1.6
+    creature:
+      kind: bird
+      count: 1
+      from: outside_left
+      land_on:
+      - [3, 8]
+      stay: 30.0
+  - at: 1.5
+    camera:
+      zoom: 3.0
+      center: [4.8, 7.4, 0.2]
+      over: 11.0
+  - {at: 13.9, end: true}

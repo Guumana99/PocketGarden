@@ -1,0 +1,19 @@
+bgm: パステルハウス.mp3
+bgm_start: 4.0
+captions:
+  - { from: 0.0,  to: 2.0,  text: "明日、この庭が\nあなたのスマホに" }
+  - { from: 2.0,  to: 4.5,  text: "耕して" }
+  - { from: 4.5,  to: 7.0,  text: "植えて" }
+  - { from: 7.0,  to: 9.5,  text: "育てて" }
+  - { from: 9.5,  to: 12.0, text: "来てくれる" }
+outro:
+  above: "明日 20:00 配信"
+  lines:
+    - { text: 12/19（土）20:00 配信, size: 64, pill: true }
+    - { text: Google Playで, size: 52 }
+    - { text: 「ポケット庭園」と検索, size: 52 }
+    - { text: フォローで配信の瞬間にお知らせ, size: 44 }
+# the bird is small even at the game's closest zoom: enlarged about it (the cuts are sharp, no ramp)
+punch:
+  - { from: 0.0, to: 2.0,  at: [535, 1060], scale: 2.2, ramp: 0 }
+  - { from: 9.5, to: 12.0, at: [520, 820], scale: 2.0, ramp: 0 }

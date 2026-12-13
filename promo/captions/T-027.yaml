@@ -1,0 +1,15 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+captions:
+  - { from: 3.0,  to: 4.5,  text: "ここから始まって" }
+  - { from: 13.5, to: 20.0, text: "みんなで決めた庭、\nできました" }
+  - { from: 20.0, to: 26.5, text: "あなたの庭も\n見せてね" }
+outro:
+  lines:
+    - { text: 今日から遊べます, size: 64, pill: true }
+    - { text: Google Playで, size: 52 }
+    - { text: 「ポケット庭園」と検索, size: 52 }
+    - { text: フォローで季節の庭が届きます, size: 44 }
+# day 4: the bird is small, so it is enlarged; the board is kept where it is
+punch:
+  - { from: 7.3, to: 8.7, at: [520, 940], scale: 2.1, ramp: 0, keep: [65, 296, 390, 481] }
