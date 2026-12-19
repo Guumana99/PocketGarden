@@ -1,0 +1,9 @@
+bgm: パステルハウス.mp3
+bgm_start: 4.0
+# 探す子（りす）が 0.0〜5.0 秒のあいだ毎コマ画面にいること（字幕の位置には来ない）
+punch:
+  - { from: 5.2, to: 10.0, follow: squirrel, scale: 2.2, ramp: 0.8, ramp_out: 0.8 }
+captions:
+  - { from: 0.2, to: 5.0,  text: "この庭に、りすが1匹。\nどこ？" }
+  - { from: 5.2, to: 9.8,  text: "ここでした" }
+  - { from: 10.2, to: 15.2, text: "見つけられた？" }

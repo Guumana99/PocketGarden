@@ -1,0 +1,13 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+# 見せ場：青いチューリップが咲いて画面いっぱいの青（3 秒。台本の hook_scene）
+hook:
+  from: 0.0
+  seconds: 3.0
+  text: "青だけの庭"
+  label: false
+  text_top: 0.13
+  rewind: 0
+captions:
+  - { from: 0.1, to: 8.8,  text: "青は、なかなか\n咲かない色" }
+  - { from: 9.2, to: 14.2, text: "次は何色にする？" }

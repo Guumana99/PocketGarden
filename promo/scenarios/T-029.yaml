@@ -1,0 +1,56 @@
+id: T-029
+name: blue_garden
+title: 青だけの庭（春・青いチューリップ）
+fps: 30
+seed: 129
+hook_from_end: 0
+start: { garden: new_game, season: spring, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true }
+# 青いチューリップだけの庭（T-022 と同じ型）。青はゲームでは出にくい色（極めてまれ）なので、撮影では青が出た株として植える。列 6 本と真ん中に土の通路 1 本、外は芝
+setup:
+  - { place: { item: ground_grass, cells: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],[0,2],[1,2],[5,2],[9,2],[10,2],[0,3],[1,3],[5,3],[9,3],[10,3],[0,4],[1,4],[5,4],[9,4],[10,4],[0,5],[1,5],[5,5],[9,5],[10,5],[0,6],[1,6],[5,6],[9,6],[10,6],[0,7],[1,7],[5,7],[9,7],[10,7],[0,8],[1,8],[5,8],[9,8],[10,8],[0,9],[1,9],[5,9],[9,9],[10,9],[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,10],[7,10],[8,10],[9,10],[10,10]] } }
+camera: { zoom: 3.4, center: [5,5.8] }
+timeline:
+  - { at: 0.0,  day_label: "青だけの庭\n春・1日目" }
+  - { at: 0.0,  till: { area: [2,2,4,9], over: 0.6 } }
+  - { at: 0.6,  till: { area: [6,2,8,9], over: 0.6 } }
+  - { at: 1.70, plant: { crop: tulip, area: [2,2,2,9], over: 0.6, colour: blue } }
+  - { at: 2.00, plant: { crop: tulip, area: [3,2,3,9], over: 0.6, colour: blue } }
+  - { at: 2.30, plant: { crop: tulip, area: [4,2,4,9], over: 0.6, colour: blue } }
+  - { at: 2.60, plant: { crop: tulip, area: [6,2,6,9], over: 0.6, colour: blue } }
+  - { at: 2.90, plant: { crop: tulip, area: [7,2,7,9], over: 0.6, colour: blue } }
+  - { at: 3.20, plant: { crop: tulip, area: [8,2,8,9], over: 0.6, colour: blue } }
+  # チューリップは 6 時間：次の日の朝には咲いている
+  - { at: 4.1,  day_label: "青だけの庭\n2日目の朝" }
+  - { at: 4.30, grow: { area: [2,2,2,9], to_stage: 2, over: 0.3 } }
+  - { at: 4.42, grow: { area: [3,2,3,9], to_stage: 2, over: 0.3 } }
+  - { at: 4.54, grow: { area: [4,2,4,9], to_stage: 2, over: 0.3 } }
+  - { at: 4.66, grow: { area: [6,2,6,9], to_stage: 2, over: 0.3 } }
+  - { at: 4.78, grow: { area: [7,2,7,9], to_stage: 2, over: 0.3 } }
+  - { at: 4.90, grow: { area: [8,2,8,9], to_stage: 2, over: 0.3 } }
+  - { at: 4.4,  camera: { zoom: 6.0, center: [5,5.5,0.5], over: 1.4 } }
+  - { at: 5.40, grow: { area: [2,2,2,9], to_stage: 3, over: 0.5 } }
+  - { at: 5.60, grow: { area: [3,2,3,9], to_stage: 3, over: 0.5 } }
+  - { at: 5.80, grow: { area: [4,2,4,9], to_stage: 3, over: 0.5 } }
+  - { at: 6.00, grow: { area: [6,2,6,9], to_stage: 3, over: 0.5 } }
+  - { at: 6.20, grow: { area: [7,2,7,9], to_stage: 3, over: 0.5 } }
+  - { at: 6.40, grow: { area: [8,2,8,9], to_stage: 3, over: 0.5 } }
+  - { at: 6.1,  camera: { zoom: 7.2, center: [5,5.5,0.7], over: 3.6 } }
+  # 中くらいの寄り（引ききらない）。ちょうちょが来る
+  - { at: 9.8,  camera: { zoom: 4.2, center: [5,5.6,0.4], over: 1.2 } }
+  - { at: 10.5, creature: { kind: butterfly, count: 1, from: outside_left, land_on: [[4,6]], stay: 5.0, from_distance: 5 } }
+  - { at: 11.1, camera: { zoom: 5.4, center: [4.6,5.9,0.5], over: 1.4 } }
+  - { at: 12.5, camera: { zoom: 3.6, center: [4.9,5.7,0.4], over: 2.0 } }
+  - { at: 14.5, end: true }
+# 見せ場だけのテイク：青いチューリップが咲いた庭を、ゲームで寄れる最大に近い寄りで（画面いっぱいの青）
+hook_scene:
+  setup:
+    - { place: { item: ground_grass, cells: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],[0,2],[1,2],[9,2],[10,2],[0,3],[1,3],[9,3],[10,3],[0,4],[1,4],[9,4],[10,4],[0,5],[1,5],[9,5],[10,5],[0,6],[1,6],[9,6],[10,6],[0,7],[1,7],[9,7],[10,7],[0,8],[1,8],[9,8],[10,8],[0,9],[1,9],[9,9],[10,9],[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,10],[7,10],[8,10],[9,10],[10,10]] } }
+    - { till: { area: [2,2,8,9] } }
+    - { plant: { crop: tulip, area: [2,2,8,9], colour: blue } }
+    - { grow: { area: [2,2,8,9], to_stage: 3 } }
+  camera: { zoom: max, center: [5.0,5.5,0.7] }
+  timeline:
+    - { at: 0.0, camera: { zoom: 8.0, center: [5.3,5.8,0.7], over: 3.2 } }
+    - { at: 3.4, end: true }
+bgm: Cat_life.mp3
+bgm_start: 0.3
