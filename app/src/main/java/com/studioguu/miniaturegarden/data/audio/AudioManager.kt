@@ -466,6 +466,7 @@ private class AndroidAudioEngine(private val context: Context) : AudioEngine {
         runCatching { pool().play(handle, volume, volume, 1, 0, 1f) }
     }
 
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun itemFor(resId: Int): MediaItem = MediaItem.fromUri(RawResourceDataSource.buildRawResourceUri(resId))
 
     override fun startBgm(resId: Int, introResId: Int, volume: Float): Boolean {

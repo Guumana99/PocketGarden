@@ -3,6 +3,7 @@ package com.studioguu.miniaturegarden.ui.title
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Build
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -51,8 +52,13 @@ object TitleSnapshot {
         runCatching {
             val bitmap = picture.asAndroidBitmap().let { if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it }
             val part = File(context.filesDir, "$FILE_NAME.part")
-            part.outputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSY, QUALITY, out) }
+            part.outputStream().use { out -> bitmap.compress(webpLossy(), QUALITY, out) }
             part.renameTo(File(context.filesDir, FILE_NAME))
         }
     }
+
+    /** WEBP_LOSSY exists from API 30; before it the lossy format is plain WEBP (deprecated since). */
+    @Suppress("DEPRECATION")
+    private fun webpLossy(): Bitmap.CompressFormat =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
 }
