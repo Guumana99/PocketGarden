@@ -253,6 +253,8 @@ python tools/webp_art.py --check   # 何も書かずに確かめるだけ
 
 Python 3.12（Pillow、numpy）。パスは `AI_WORKFLOW.md` を参照。
 
+- アトラスを作り直すときは Pillow 12.1.0 を使う（13.0.0 では縮小の計算が変わり、縦長の絵 6 点の画素がわずかに変わる）。
+
 ```bash
 # スプライトをアトラスに詰め直す（この引数の組み合わせを変えないこと）
 python tools/asset_packer.py tools/raw_assets art/png/assets/atlas --tile-width 512 --source-tile-width 720 --alpha-threshold 8 --overrides tools/atlas_overrides.json --strip-crop-soil
