@@ -126,7 +126,10 @@ class EncyclopediaTest {
             asProse("季節を選ばない、\n丈夫な葉。\n触れると、すっと\n涼やかな香りが立つ。"),
         )
         assertEquals("一行だけ。", asProse("一行だけ。"))
-        assertTrue(source("ui/shop/ShopStageScreen.kt").contains("Text(asProse(stringResource(flavorText(entry))), style"))
+        // The shop's card reads the words through CardProse, which runs them on with asProse.
+        val shop = source("ui/shop/ShopStageScreen.kt")
+        assertTrue(shop.contains("CardProse(stringResource(flavorText(entry)))"))
+        assertTrue(shop.contains("Text(asProse(text), style"))
         // The book keeps its own breaks.
         assertFalse(source("ui/collection/CollectionDialog.kt").contains("asProse(stringResource"))
     }
