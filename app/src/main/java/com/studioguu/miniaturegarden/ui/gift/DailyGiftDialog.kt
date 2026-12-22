@@ -182,6 +182,12 @@ fun DailyGiftDialog(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag(DAILY_GIFT_HEAD_TAG),
             )
+            Text(
+                text = stringResource(R.string.daily_gift_card_title),
+                color = GardenColors.InkSoft,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLarge,
+            )
             StampCard(
                 stamps = view.stamps,
                 falling = falling,

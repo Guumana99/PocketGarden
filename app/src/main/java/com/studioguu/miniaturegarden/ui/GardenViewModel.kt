@@ -55,6 +55,7 @@ import com.studioguu.miniaturegarden.domain.model.UserProfile
 import com.studioguu.miniaturegarden.domain.model.VisitRule
 import com.studioguu.miniaturegarden.domain.model.GameDay
 import com.studioguu.miniaturegarden.ui.gift.DailyGiftView
+import com.studioguu.miniaturegarden.ui.gift.DailyGiftWindow
 import com.studioguu.miniaturegarden.domain.usecase.DailyGiftClaim
 import com.studioguu.miniaturegarden.domain.usecase.ClaimDailyGiftUseCase
 import com.studioguu.miniaturegarden.domain.repository.DailyGiftRepository
@@ -227,51 +228,32 @@ class GardenViewModel @Inject constructor(
     /** Ticks at the turn of every minute: for what changes with the time of day, or the day. */
     private val minutes: Flow<Unit> = everyMinute()
 
-    /** What came of the last "receive", and the card as it was then; null once its window is closed. */
-    private val dailyGiftResult = MutableStateFlow<Pair<DailyGiftClaim, List<String>>?>(null)
-
-    /** While a claim is being saved the window keeps still: the card changes before the claim is back. */
-    private var claimingDailyGift = false
+    private val dailyGiftWindow = DailyGiftWindow(
+        cards = dailyGifts.card,
+        levels = profile.map { it?.playerLevel ?: 1 },
+        ticks = minutes,
+        today = { GameDay.of(clock.now()) },
+        claim = {
+            initJob.join()
+            actionMutex.withLock { claimDailyGift(GameDay.of(clock.now())) }
+        },
+    )
 
     /**
      * The day's gift as its window shows it, and whether the button carries its mark: looked at
      * every minute, so that it comes back at 5 in the morning with the app left open. Null until read.
      */
-    val dailyGift: StateFlow<DailyGiftView?> = combine(dailyGifts.card, profile, dailyGiftResult, minutes) { card, profile, result, _ ->
-        if (claimingDailyGift) return@combine null
-        val today = GameDay.of(clock.now())
-        val received = result?.first as? DailyGiftClaim.Received
-        val stamps = if (received != null) result.second else card.stampsOn(today)
-        DailyGiftView(
-            stamps = stamps,
-            claimable = received == null && card.claimable(today),
-            coins = DailyGiftTable.coins(stamps.size + 1, profile?.playerLevel ?: 1),
-            received = received,
-            bagFull = result?.first == DailyGiftClaim.BagFull,
-        )
-    }.filterNotNull().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val dailyGift: StateFlow<DailyGiftView?> = dailyGiftWindow.view
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** "Receive": saved at once, and the window then shows it coming. */
+    /** "Receive": saved at once, and the window, if still open, then shows it coming. */
     fun receiveDailyGift() {
-        if (claimingDailyGift) return
-        claimingDailyGift = true
         viewModelScope.launch {
-            try {
-                initJob.join()
-                val claim = actionMutex.withLock { claimDailyGift(GameDay.of(clock.now())) }
-                val stamps = dailyGifts.card.first().stamps
-                claimingDailyGift = false
-                dailyGiftResult.value = claim to stamps
-                if (claim == DailyGiftClaim.BagFull) audio.play(SoundEffect.ERROR)
-            } finally {
-                claimingDailyGift = false
-            }
+            if (dailyGiftWindow.receive() == DailyGiftClaim.BagFull) audio.play(SoundEffect.ERROR)
         }
     }
 
-    fun closeDailyGift() {
-        dailyGiftResult.value = null
-    }
+    fun closeDailyGift() = dailyGiftWindow.close()
 
     fun dailyGiftStampLanded() = audio.play(SoundEffect.TAP)
 

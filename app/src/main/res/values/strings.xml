@@ -550,6 +550,7 @@
     <string name="daily_gift_received">🪙 %1$d を受け取りました</string>
     <string name="daily_gift_tomorrow">また明日、おくりものが届きます</string>
     <string name="daily_gift_stamped">スタンプ：%1$s</string>
+    <string name="daily_gift_card_title">旬あつめカード</string>
     <string name="daily_gift_close">とじる</string>
     <string name="daily_gift_blank">まだのスタンプ</string>
     <string name="debug_next_gift_day">次のおくりものの日へ</string>

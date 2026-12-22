@@ -53,6 +53,7 @@ class DailyGiftDialogTest {
         show()
         compose.onNodeWithText("🎁 今日のおくりもの").assertIsDisplayed()
         compose.onNodeWithText("🪙 20").assertIsDisplayed()
+        compose.onNodeWithText("旬あつめカード").assertIsDisplayed()
         compose.onNodeWithTag(dailyStampTag(0, true)).assertIsDisplayed()
         compose.onNodeWithTag(dailyStampTag(1, true)).assertIsDisplayed()
         for (slot in 2..6) compose.onNodeWithTag(dailyStampTag(slot, false)).assertIsDisplayed()
