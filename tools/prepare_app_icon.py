@@ -46,8 +46,7 @@ DENSITIES = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0, "xxhdpi": 3.0, "xxxhdpi": 4
 #: The size everything is made at before it is brought down.
 CANVAS = 1296
 
-#: The tulip garden's width on the 108 dp canvas (72 dp), and how far it is lifted (a share of the canvas).
-FRAME_WIDTH = 72 / 108
+#: How far the tulip garden is lifted above the canvas's middle (a share of the canvas).
 FRAME_LIFT = 0.015
 
 #: The circle every launcher shows, on the 108 dp canvas (a share of it).
@@ -110,9 +109,8 @@ def middle_and_reach(rgba: np.ndarray) -> tuple[float, float, float]:
 def foreground() -> Image.Image:
     box = cut_box()
     cx, cy, reach = middle_and_reach(box)
+    scale = CANVAS * SAFE_DIAMETER / (2 * reach)
     h, w = box.shape[:2]
-    scale = CANVAS * FRAME_WIDTH / w
-    cy = h / 2
     size = (round(w * scale), round(h * scale))
     sprite = Image.fromarray(box, "RGBA").convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
     canvas = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
