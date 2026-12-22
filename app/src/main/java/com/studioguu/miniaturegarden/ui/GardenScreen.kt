@@ -4,6 +4,9 @@ import com.studioguu.miniaturegarden.ui.effects.GardenEffect
 import com.studioguu.miniaturegarden.data.asset.TileSetDefinition
 import com.studioguu.miniaturegarden.data.asset.SpriteAtlas
 import com.studioguu.miniaturegarden.ui.render.IsometricTransform
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntSize
@@ -63,6 +66,7 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -142,6 +146,7 @@ import com.studioguu.miniaturegarden.ui.onboarding.FeatureRevealCard
 import com.studioguu.miniaturegarden.ui.post.PostDialog
 import com.studioguu.miniaturegarden.ui.onboarding.RevealBadge
 import com.studioguu.miniaturegarden.ui.onboarding.GardenTipSign
+import com.studioguu.miniaturegarden.ui.gift.DailyGiftDialog
 import com.studioguu.miniaturegarden.ui.onboarding.GiftDialog
 import com.studioguu.miniaturegarden.ui.onboarding.PracticeDoneDialog
 import com.studioguu.miniaturegarden.ui.onboarding.PracticeGrowDialog
@@ -234,6 +239,8 @@ fun GardenScreen(viewModel: GardenViewModel = hiltViewModel()) {
     // The garden's zoom as it is now, for the debug read-out; 0 until the garden is laid out.
     var debugZoom by remember { mutableFloatStateOf(0f) }
     var showPost by rememberSaveable { mutableStateOf(false) }
+    var showDailyGift by rememberSaveable { mutableStateOf(false) }
+    val dailyGift by viewModel.dailyGift.collectAsStateWithLifecycle()
     var showWeather by rememberSaveable { mutableStateOf(false) }
     var showLevel by rememberSaveable { mutableStateOf(false) }
     var confirmReplay by rememberSaveable { mutableStateOf(false) }
@@ -452,7 +459,7 @@ fun GardenScreen(viewModel: GardenViewModel = hiltViewModel()) {
             ) }
 
             Column(
-                modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(top = 112.dp, end = 4.dp),
+                modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(top = SIDE_COLUMN_TOP, end = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // A cloud whose look says whether a rain can be called. Put away during the first
@@ -512,6 +519,11 @@ fun GardenScreen(viewModel: GardenViewModel = hiltViewModel()) {
                             CountBadge(unread, Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp))
                         }
                     }
+                }
+                // The day's gift, once the first steps and the handing over are done. It stays after
+                // today's has been had; the mark is there only while it is still to be.
+                if (tutorialStep == TutorialStep.DONE) {
+                    DailyGiftButton(claimable = dailyGift?.claimable == true) { showDailyGift = true }
                 }
                 SideButton("⚙️", stringResource(R.string.settings_title)) { showSettings = true }
                 // Neither is in the showcase's pictures: the store's screenshots show the buttons a player has.
@@ -786,6 +798,20 @@ fun GardenScreen(viewModel: GardenViewModel = hiltViewModel()) {
             onDismiss = { confirmReplay = false },
         )
     }
+    if (showDailyGift) {
+        dailyGift?.let { view ->
+            DailyGiftDialog(
+                view = view,
+                onReceive = viewModel::receiveDailyGift,
+                onDismiss = {
+                    showDailyGift = false
+                    viewModel.closeDailyGift()
+                },
+                onStampLanded = viewModel::dailyGiftStampLanded,
+                onCoins = viewModel::dailyGiftCoins,
+            )
+        }
+    }
     openingGift?.let { box ->
         GiftDialog(gift = Gift.inside(box), onReceive = viewModel::openGift, onDismiss = viewModel::closeGift)
     }
@@ -888,6 +914,8 @@ fun GardenScreen(viewModel: GardenViewModel = hiltViewModel()) {
             onSkipTime = viewModel::debugSkipTime,
             onCycleWeather = viewModel::debugCycleWeather,
             onSnowLying = viewModel::debugSnowLying,
+            onNextGiftDay = viewModel::debugNextGiftDay,
+            onSixStamps = viewModel::debugSixStamps,
             onBoost = viewModel::debugBoost,
             onNextSeason = viewModel::debugNextSeason,
             onCycleTimeOfDay = viewModel::debugCycleTimeOfDay,
@@ -920,7 +948,7 @@ fun GardenScreen(viewModel: GardenViewModel = hiltViewModel()) {
     // After a happy moment the store's own review sheet, only on the plain garden with nothing else
     // open, and a little after the toast and the show have finished. Anything that opens meanwhile
     // starts the wait over.
-    val gardenAlone = !showShop && !showInventory && !showSettings && !showCollection && !showPost && !showWeather && !showLevel &&
+    val gardenAlone = !showShop && !showInventory && !showSettings && !showCollection && !showPost && !showDailyGift && !showWeather && !showLevel &&
         !showDebugMenu && !confirmRain && !confirmRemove && !confirmTurnBack && !cameraMode && !hideBars && !editMode &&
         selectedObject == null && openingGift == null && levelUpNow == null && !inviteNow && gardenTip == null
     LaunchedEffect(reviewDue, gardenAlone) {
@@ -997,13 +1025,36 @@ private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
     }
 }
 
+/** The day's gift's button, with the post's mark of one while there is one to have. */
+@Composable
+internal fun DailyGiftButton(claimable: Boolean, onClick: () -> Unit) {
+    Box {
+        SideButton("🎁", stringResource(R.string.daily_gift_button), onClick = onClick)
+        if (claimable) {
+            CountBadge(1, Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).testTag(DAILY_GIFT_BADGE_TAG))
+        }
+    }
+}
+
+/** Test tag of the mark on the day's gift's button. */
+const val DAILY_GIFT_BADGE_TAG = "daily_gift_badge"
+
+/** How far below the safe area's top the column of buttons down the right edge begins. */
+internal val SIDE_COLUMN_TOP = 112.dp
+
+private const val SHORT_SCREEN_DP = 700
+
 /** One of the small round buttons down the right-hand edge. */
 @Composable
-private fun SideButton(emoji: String, label: String, selected: Boolean = false, onClick: () -> Unit) {
+internal fun SideButton(emoji: String, label: String, selected: Boolean = false, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
+    // A short screen has room for the whole column above the tool bar only with each button at a
+    // finger's size and no taller.
+    val short = LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
     TextButton(
         onClick = withTick(onClick),
         interactionSource = interactionSource,
+        contentPadding = if (short) PaddingValues(horizontal = 12.dp, vertical = 6.dp) else ButtonDefaults.TextButtonContentPadding,
         modifier = Modifier
             .pressScale(interactionSource)
             .background(if (selected) GardenColors.WoodLight else Color.Transparent, RoundedCornerShape(16.dp))

@@ -543,6 +543,17 @@
     <string name="gift_coins">🪙 %1$d</string>
     <string name="gift_receive">受け取る</string>
     <string name="gift_later">後で</string>
+    <string name="daily_gift_button">今日のおくりもの</string>
+    <string name="daily_gift_title">今日のおくりもの</string>
+    <string name="daily_gift_coins">🪙 %1$d</string>
+    <string name="daily_gift_surprise">🪙 %1$d とお楽しみ</string>
+    <string name="daily_gift_received">🪙 %1$d を受け取りました</string>
+    <string name="daily_gift_tomorrow">また明日、おくりものが届きます</string>
+    <string name="daily_gift_stamped">スタンプ：%1$s</string>
+    <string name="daily_gift_close">とじる</string>
+    <string name="daily_gift_blank">まだのスタンプ</string>
+    <string name="debug_next_gift_day">次のおくりものの日へ</string>
+    <string name="debug_six_stamps">カードを 6 つ押した状態に</string>
     <string name="tutorial_skip">とばす</string>
     <string name="tutorial_welcome_title">ようこそ、ポケット庭園へ！</string>
     <string name="tutorial_welcome_text">ここは、あなただけの小さなお庭。\nまずは練習用の畑で、いっしょにミントを育ててみよう！</string>
