@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import com.studioguu.miniaturegarden.domain.model.WeatherType
@@ -128,6 +129,22 @@ private val BLOSSOMS = listOf(Color(0xFFF7A8B8), Color(0xFFFFE08A), Color(0xFFFF
 private val SUN_GLOW = Color(0xFFFFF4C2)
 private val VIGNETTE = Color(0xFF4A3420)
 
+/**
+ * The sky's colour [down] of the way from the top (0) to the horizon (1), haze and all, before the
+ * light of the time of day: what something laid over the sky has to stand out against.
+ */
+internal fun skyColourAt(weather: WeatherType, season: Season, down: Float): Color {
+    val palette = paletteOf(weather).inSeason(season)
+    return palette.haze.compositeOver(lerp(palette.skyTop, palette.skyHorizon, down))
+}
+
+private fun paletteOf(weather: WeatherType): BackdropPalette = when (weather) {
+    WeatherType.SUNNY -> SUNNY
+    WeatherType.CLOUDY -> CLOUDY
+    WeatherType.RAINY -> RAINY
+    WeatherType.SNOWY -> SNOWY
+}
+
 /** The horizon, as a fraction of the height from the top. */
 private const val HORIZON = 0.4f
 
@@ -143,12 +160,7 @@ private const val HORIZON = 0.4f
  */
 @Composable
 fun GardenBackdrop(weather: WeatherType, modifier: Modifier = Modifier, season: Season = Season.SPRING, hourOfDay: Float? = null) {
-    val palette = when (weather) {
-        WeatherType.SUNNY -> SUNNY
-        WeatherType.CLOUDY -> CLOUDY
-        WeatherType.RAINY -> RAINY
-        WeatherType.SNOWY -> SNOWY
-    }.inSeason(season)
+    val palette = paletteOf(weather).inSeason(season)
     val time = hourOfDay?.let { TimeOfDay.at(it, season) } ?: TimeOfDay.DAY
     val leaves = SeasonLeaves.of(season)
     Canvas(modifier) {

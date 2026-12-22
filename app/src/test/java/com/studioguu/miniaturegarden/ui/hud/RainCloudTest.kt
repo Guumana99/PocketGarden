@@ -2,6 +2,11 @@ package com.studioguu.miniaturegarden.ui.hud
 
 import android.app.Application
 import androidx.compose.ui.graphics.Color
+import com.studioguu.miniaturegarden.ui.effects.skyColourAt
+import com.studioguu.miniaturegarden.domain.model.WeatherType
+import com.studioguu.miniaturegarden.domain.model.Season
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -106,6 +111,33 @@ class RainCloudTest {
     fun `being small, it has an edge to stand out by, pale round a rain cloud and dark round a white one`() {
         assertTrue(RainCloudLook.rimColour(1f).red > 0.9f)
         assertTrue(RainCloudLook.rimColour(0f).red < 0.1f)
+    }
+
+    private fun contrast(a: Color, b: Color): Float {
+        val (high, low) = listOf(a.luminance(), b.luminance()).sortedDescending()
+        return (high + 0.05f) / (low + 0.05f)
+    }
+
+    /** Every sky the cloud can have behind it: it hangs some way between the top of the screen and the horizon. */
+    private fun skies(weather: WeatherType, season: Season, time: TimeOfDay): List<Color> =
+        (6..16).map { SceneTint.of(time).compositeOver(skyColourAt(weather, season, it / 20f)) }
+
+    @Test
+    fun `a rain cloud stands out from every sky, by its body or its edge`() {
+        for (state in listOf(RainCloudState.READY, RainCloudState.PARCHED)) {
+            for (time in TimeOfDay.entries) for (weather in WeatherType.entries) for (season in Season.entries) {
+                for (sky in skies(weather, season, time)) {
+                    // As drawn: the body, nearly solid, over the edge's disc over the sky.
+                    val edge = RainCloudLook.rimColour(state.rain).compositeOver(sky)
+                    val body = RainCloudLook.colourOf(state.rain, SceneTint.of(time)).copy(alpha = 0.96f).compositeOver(edge)
+                    val best = maxOf(contrast(body, sky), contrast(edge, sky))
+                    assertTrue("$state $time $weather $season: $best", best >= 1.8f)
+                    if (time == TimeOfDay.EVENING && weather == WeatherType.RAINY) {
+                        assertTrue("$state $season body: ${contrast(body, sky)}", contrast(body, sky) >= 1.8f)
+                    }
+                }
+            }
+        }
     }
 
     @Test
