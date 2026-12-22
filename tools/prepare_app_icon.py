@@ -46,12 +46,22 @@ DENSITIES = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0, "xxhdpi": 3.0, "xxxhdpi": 4
 #: The size everything is made at before it is brought down.
 CANVAS = 1296
 
+#: The tulip garden's width on the 108 dp canvas (72 dp), and how far it is lifted (a share of the canvas).
+FRAME_WIDTH = 72 / 108
+FRAME_LIFT = 0.015
+
 #: The circle every launcher shows, on the 108 dp canvas (a share of it).
 SAFE_DIAMETER = 66 / 108
 
 #: The part of the sky's square that is used, a share of its side, from the bottom: the hills
 #: otherwise lie below what an adaptive icon shows.
 SKY_SHARE = 0.68
+
+#: The box rim's thickness on the themed icon (a share of the canvas).
+MONO_RIM = 0.034
+
+#: Where the house's base is, a share of the canvas from the top: below it the garden is cleared.
+MONO_HOUSE_BASE = 0.50
 
 #: The ground shadow: how dark, and how soft (a share of the canvas).
 SHADOW_ALPHA = 0.22
@@ -70,7 +80,7 @@ def cut_box() -> np.ndarray:
     and pale pockets that white shows through; the outline is taken back out of the mix with the
     white, so that no pale line is left along the butterfly's wings or the sunflower's stem.
     """
-    rgb = np.array(Image.open(SOURCE / "app_icon_frame.png").convert("RGB"))
+    rgb = np.array(Image.open(SOURCE / "app_icon_frame_tulip.png").convert("RGB"))
     v = rgb.astype(float)
     darkest = v.min(axis=2)
     chroma = v.max(axis=2) - darkest
@@ -100,13 +110,14 @@ def middle_and_reach(rgba: np.ndarray) -> tuple[float, float, float]:
 def foreground() -> Image.Image:
     box = cut_box()
     cx, cy, reach = middle_and_reach(box)
-    scale = CANVAS * SAFE_DIAMETER / (2 * reach)
     h, w = box.shape[:2]
+    scale = CANVAS * FRAME_WIDTH / w
+    cy = h / 2
     size = (round(w * scale), round(h * scale))
     sprite = Image.fromarray(box, "RGBA").convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
     canvas = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
     x = round(CANVAS / 2 - cx * scale)
-    y = round(CANVAS / 2 - cy * scale)
+    y = round(CANVAS / 2 - cy * scale - CANVAS * FRAME_LIFT)
     shadow = Image.new("L", (CANVAS, CANVAS), 0)
     shadow.paste(sprite.getchannel("A"), (x, y + round(CANVAS * 0.012)))
     shadow = shadow.filter(ImageFilter.GaussianBlur(CANVAS * SHADOW_BLUR)).point(lambda v: int(v * SHADOW_ALPHA))
@@ -124,11 +135,25 @@ def background() -> Image.Image:
 
 
 def monochrome(front: Image.Image) -> Image.Image:
-    """One colour for a themed icon: the outline of the box, house, sunflower and butterfly, solid. Without the shadow."""
+    """
+    One colour for a themed icon: the house and the box's rim solid, the garden inside the rim left
+    clear (the rim is the picture's outline eroded by its own thickness, below the house's base).
+    Without the shadow.
+    """
     alpha = np.array(front).astype(float)[:, :, 3]
+    shape = np.clip((alpha - 120.0) * 3.0, 0, 255)
+    hole = alpha > 128
+    for step in range(round(CANVAS * MONO_RIM)):
+        # Alternating plus-shaped and square steps make a round-ish erosion.
+        grown = hole.copy()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)) + (((1, 1), (1, -1), (-1, 1), (-1, -1)) if step % 2 else ()):
+            grown &= np.roll(np.roll(hole, dy, 0), dx, 1)
+        hole = grown
+    hole[: round(CANVAS * MONO_HOUSE_BASE)] = False
+    hole = np.array(Image.fromarray((hole * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))) / 255.0
     out = np.zeros(alpha.shape + (4,), np.uint8)
     out[:, :, :3] = 255
-    out[:, :, 3] = np.clip((alpha - 120.0) * 3.0, 0, 255).astype(np.uint8)
+    out[:, :, 3] = (shape * (1.0 - hole)).astype(np.uint8)
     return Image.fromarray(out, "RGBA")
 
 
@@ -179,7 +204,7 @@ def write(front: Image.Image, back: Image.Image, mono: Image.Image, flat: Image.
         small = flat.resize((icon, icon), Image.LANCZOS)
         masked(small, rounded_mask(icon, CORNER)).save(folder / "ic_launcher.png", optimize=True)
         masked(small, round_mask(icon)).save(folder / "ic_launcher_round.png", optimize=True)
-    flat.resize((512, 512), Image.LANCZOS).save(STORE, optimize=True)
+    # docs/store/icon_512.png is the store listing (replaced in Play Console): not written.
 
 
 def preview(flat: Image.Image, mono: Image.Image, path: Path) -> None:

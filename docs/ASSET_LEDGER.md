@@ -181,7 +181,7 @@
 | 庭の木枠、影、風の筋、天気（雨・雨乞いの雨・雪）、時間帯の光と夜の明かり | ⬜ | 演出としてコードで描く（上の「演出としてコードで描くもの」。雪・時間帯・明かりは #75） |
 | 木のボタン・トースト・図鑑の本・看板 | ⬜ | Compose のコード描画（`ui/components/` ほか） |
 | 店の内装（棚・カウンター） | ⬜ | コード。商品はすべてアイコンの絵（#77。上の「ショップのアイコン」） |
-| アプリのアイコン（ランチャー） | ✅ | 出所 Recraft。原画 `app_icon_frame.png`（箱庭）・`app_icon_bg_sky.png`（空と丘）。`res/mipmap-*/ic_launcher_{foreground,background,monochrome}.png`、旧形式 `ic_launcher.png` `ic_launcher_round.png`（#87、`tools/prepare_app_icon.py`）。モノクロは箱庭の輪郭の形。11/1 に上下の中央・直径 66dp の円の内側へ（モノクロも同じ） |
+| アプリのアイコン（ランチャー） | ✅ | 出所 Recraft。原画 `app_icon_frame_tulip.png`（3 色のチューリップの畝と赤い屋根の家。12/22 の 1.0.1 で差し替え。前の箱庭の原画 `app_icon_frame.png` は戻す用に残す）・`app_icon_bg_sky.png`（空と丘）。`res/mipmap-*/ic_launcher_{foreground,background,monochrome}.png`、旧形式 `ic_launcher.png` `ic_launcher_round.png`（#87、`tools/prepare_app_icon.py`）。モノクロは家の屋根と箱の縁の形（中の畝は抜く）。12/22 から横幅 72dp・中央・約 1.5% 上寄せ（モノクロも同じ） |
 | 通知の小さなアイコン | ✅ | `res/drawable/ic_stat_garden.xml`（芽の形の単色ベクター。ステータスバー用で単色が必須） |
 
 ## 音
