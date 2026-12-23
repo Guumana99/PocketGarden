@@ -1,0 +1,6 @@
+bgm: パステルハウス.mp3
+bgm_start: 4.0
+captions:
+  - { from: 0.0,  to: 4.8,  text: "冬の畑、ぜんぶ\n収穫します" }
+  - { from: 5.2,  to: 9.8,  text: "大根、かぶ、白菜" }
+  - { from: 10.2, to: 15.5, text: "何コイン\nになった？" }

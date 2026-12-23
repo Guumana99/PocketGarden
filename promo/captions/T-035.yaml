@@ -1,0 +1,6 @@
+bgm: パステルハウス.mp3
+bgm_start: 4.0
+captions:
+  - { from: 0.2,  to: 2.9,  text: "今年さいごの日" }
+  - { from: 3.2,  to: 9.8,  text: "雪の夜の庭" }
+  - { from: 10.2, to: 15.5, text: "今年も\nありがとう" }

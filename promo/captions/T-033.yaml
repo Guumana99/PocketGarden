@@ -1,0 +1,13 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+hook:
+  from: 0.0
+  seconds: 3.0
+  text: "始めて1日で\nここまで"
+  label: false
+  text_top: 0.13
+  rewind: 0
+captions:
+  - { from: 0.2,  to: 4.8,  text: "①朝に、いちごを\nまいておく" }
+  - { from: 5.2,  to: 9.3,  text: "②コインで\n柵と小道" }
+  - { from: 9.6,  to: 12.5, text: "③夕方に\nもう一回収穫" }
