@@ -905,7 +905,8 @@ fun GardenScreen(viewModel: GardenViewModel = hiltViewModel()) {
     if (showCollection) {
         CollectionDialog(onDismiss = { showCollection = false })
     }
-    if (showDebugMenu) {
+    // The constant on this side too: without it R8 keeps the whole dialog in the release.
+    if (BuildConfig.DEBUG && showDebugMenu) {
         val debugTimeOfDay by viewModel.debugTimeOfDay.collectAsStateWithLifecycle()
         val creatureCall by viewModel.creatureCall.collectAsStateWithLifecycle()
         val bookAllRegistered by BookPreview.allRegistered.collectAsStateWithLifecycle()
