@@ -1,0 +1,6 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+captions:
+  - { from: 0.0,  to: 2.9,  text: "あけまして\nおめでとう" }
+  - { from: 3.2,  to: 9.8,  text: "冬の庭に\n白いうさぎ" }
+  - { from: 10.2, to: 15.5, text: "今年も、よろしく\nお願いします" }

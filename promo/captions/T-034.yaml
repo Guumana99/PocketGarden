@@ -1,0 +1,6 @@
+bgm: パステルハウス.mp3
+bgm_start: 4.0
+captions:
+  - { from: 0.0,  to: 4.8,  text: "この庭に、初めて\n見る子がいる。どこ？" }
+  - { from: 5.2,  to: 9.8,  text: "うさぎでした" }
+  - { from: 10.2, to: 15.5, text: "にんじんが\n好きみたい" }

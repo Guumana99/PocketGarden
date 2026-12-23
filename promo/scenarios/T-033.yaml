@@ -1,0 +1,55 @@
+id: T-033
+name: tips_day1
+title: コツ：始めて1日で、ここまで
+fps: 30
+seed: 133
+hook_from_end: 0
+start: { garden: new_game, season: spring, time_of_day: morning, weather: sunny, ui: hidden, tap_marker: true }
+# 1 日目にできることだけ。コイン 100 → 朝：いちご 8 株 -40 ＝ 60（チューリップはおくりものの種 3 つ）
+# 昼：いちご 8×16 ＝ +128 → 188。柵 4×15・石だたみ 4×10・野の花 2×15 ＝ -130 → 58。夕：いちご 8×8 ＝ +64 → 122
+# XP 112 + 56 ＝ 168（Lv.2。Lv.3 は 380）
+camera: { zoom: 4.6, center: [5.5,5.2,0.2] }
+timeline:
+  - { at: 0.0,  day_label: "1日目 朝" }
+  - { at: 0.3,  till: { cells: [[4,5],[5,5],[6,5],[7,5],[4,6],[5,6],[6,6],[7,6]], over: 1.2 } }
+  - { at: 1.8,  plant: { crop: strawberry, cells: [[4,5],[5,5],[6,5],[7,5],[4,6],[5,6],[6,6],[7,6]], over: 1.4 } }
+  - { at: 3.3,  plant: { crop: tulip, cells: [[4,4],[5,4],[6,4]], over: 0.9, colours: [red, yellow, pink] } }
+  # ② 昼：実ったいちごを収穫して、柵と小道
+  - { at: 5.0,  day_label: "1日目 昼" }
+  - { at: 5.0,  time_of_day: { to: day, over: 0.6 } }
+  - { at: 5.0,  grow: { cells: [[4,5],[5,5],[6,5],[7,5],[4,6],[5,6],[6,6],[7,6]], to_stage: 3, over: 0.4 } }
+  - { at: 5.1,  grow: { cells: [[4,4],[5,4],[6,4]], to_stage: 3 } }
+  - { at: 5.6,  harvest: { cells: [[4,5],[5,5],[6,5],[7,5],[4,6],[5,6],[6,6],[7,6]], over: 1.3 } }
+  - { at: 6.9,  camera: { zoom: 3.8, center: [5.5,5.0,0.2], over: 0.6 } }
+  - { at: 7.2,  place: { item: struct_fence, cells: [[4,3],[5,3],[6,3],[7,3]], over: 0.8 } }
+  - { at: 8.1,  place: { item: floor_cobblestone, cells: [[4,7],[5,7],[6,7],[7,7]], over: 0.6 } }
+  - { at: 8.7,  place: { item: ground_flowers, cells: [[3,4],[7,4]], over: 0.3 } }
+  # 柵が 3 つ以上あるので、ことりが来ることがある（BIRD_FENCE・夜以外）
+  - { at: 9.0,  creature: { kind: bird, count: 1, from: outside_left, land_on: [[4,2]], stay: 5.0 } }
+  # ③ 夕方：もう一度収穫して、引きへ
+  - { at: 9.5,  day_label: "1日目 夕方" }
+  - { at: 9.5,  time_of_day: { to: evening, over: 0.8 } }
+  - { at: 9.6,  grow: { cells: [[4,5],[5,5],[6,5],[7,5],[4,6],[5,6],[6,6],[7,6]], to_stage: 3, over: 0.3 } }
+  - { at: 10.2, harvest: { cells: [[4,5],[5,5],[6,5],[7,5],[4,6],[5,6],[6,6],[7,6]], over: 1.2 } }
+  - { at: 11.0, camera: { zoom: 4.2, center: [5.6,5.0,0.2], over: 1.5 } }
+  - { at: 12.5, end: true }
+# 見せ場だけのテイク：1 日目の夕方の庭で、実ったいちごを端から収穫（昼に 1 回収穫した株なので +8）
+hook_scene:
+  start: { garden: new_game, season: spring, time_of_day: evening, weather: sunny, ui: hidden, tap_marker: true }
+  setup:
+    - { plant: { crop: strawberry, cells: [[4,5],[5,5],[6,5],[7,5],[4,6],[5,6],[6,6],[7,6]] } }
+    - { grow: { cells: [[4,5],[5,5],[6,5],[7,5],[4,6],[5,6],[6,6],[7,6]], to_stage: 3 } }
+    - { harvest: { cells: [[4,5],[5,5],[6,5],[7,5],[4,6],[5,6],[6,6],[7,6]] } }
+    - { grow: { cells: [[4,5],[5,5],[6,5],[7,5],[4,6],[5,6],[6,6],[7,6]], to_stage: 3 } }
+    - { plant: { crop: tulip, cells: [[4,4],[5,4],[6,4]], colours: [red, yellow, pink] } }
+    - { grow: { cells: [[4,4],[5,4],[6,4]], to_stage: 3 } }
+    - { place: { item: struct_fence, cells: [[4,3],[5,3],[6,3],[7,3]] } }
+    - { place: { item: floor_cobblestone, cells: [[4,7],[5,7],[6,7],[7,7]] } }
+    - { place: { item: ground_flowers, cells: [[3,4],[7,4]] } }
+  camera: { zoom: max, center: [4.4,5.4,0.3] }
+  timeline:
+    - { at: 0.0, camera: { zoom: max, center: [6.6,5.4,0.3], over: 3.0 } }
+    - { at: 0.1, harvest: { cells: [[4,5],[4,6],[5,5],[5,6],[6,5],[6,6],[7,5],[7,6]], over: 2.9 } }
+    - { at: 3.2, end: true }
+bgm: Cat_life.mp3
+bgm_start: 0.3
