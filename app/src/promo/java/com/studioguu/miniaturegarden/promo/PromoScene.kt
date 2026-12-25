@@ -55,6 +55,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import com.studioguu.miniaturegarden.ui.render.GardenCamera
 import com.studioguu.miniaturegarden.ui.render.IsometricMetrics
 import com.studioguu.miniaturegarden.ui.render.IsometricTransform
+import com.studioguu.miniaturegarden.ui.hud.TopStatusBar
+import com.studioguu.miniaturegarden.domain.model.SeasonPhase
 
 /**
  * One frame of the recording: the sky behind, the garden as the game draws it, and over it what
@@ -172,6 +174,20 @@ fun PromoScene(
                         }
                         .background(MaterialTheme.colorScheme.surface, CircleShape)
                         .padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
+        // The game's own top bar (`status_bar:`), lower than in the game so as to clear TikTok's row.
+        scene.statusBar?.let { bar ->
+            GardenTheme {
+                TopStatusBar(
+                    coins = bar.coins,
+                    playerLevel = bar.level,
+                    currentXp = bar.xp,
+                    weather = scene.weather,
+                    season = scene.season,
+                    phase = SeasonPhase.entries.firstOrNull { it.name.equals(bar.phase, ignoreCase = true) } ?: SeasonPhase.EARLY,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 72.dp),
                 )
             }
         }

@@ -60,6 +60,7 @@ start:
   time_of_day: morning   # morning 7.5時 / day 12時 / afternoon 15時 / evening 17.8時 / night 21.5時 / 数字（時）
   weather: sunny         # sunny / cloudy / rainy / snowy
   ui: hidden             # hidden のみ
+  # status_bar: { coins: 0, level: 16, phase: mid }  # ゲームの上部バー（コイン・レベル・季節と天気）。収穫のコインと経験値が足されていく。省くと出ない
   tap_marker: true       # タップ位置の丸
 camera: { zoom: fit }    # zoom は「庭全体が入る倍率」の何倍か。fit = 1
 timeline:                # at は録画の秒（頭に付ける完成形は含まない）
