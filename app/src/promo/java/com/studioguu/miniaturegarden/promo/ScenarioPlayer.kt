@@ -339,6 +339,10 @@ class ScenarioPlayer(private val scenario: Scenario) {
             coinsSource = coins?.third,
             coinsProgress = coins?.let { ((seconds - it.first) / COINS_SECONDS).toFloat() } ?: 0f,
             backdrop = scenario.start.backdrop != "none",
+            statusBar = scenario.start.statusBar?.let { start ->
+                val rewards = harvests.map { (_, _, plant) -> PlantSpecies.forObjectId(plant.objectId).harvestReward(plant.harvestCount) }
+                Scenario.StatusBar(start.coins + rewards.sumOf { it.coins.toLong() }, start.level, start.xp + rewards.sumOf { it.xp.toLong() }, start.phase)
+            },
         )
     }
 
@@ -621,4 +625,5 @@ class Scene(
     val coinsSource: GridObject? = null,
     /** The sky behind the garden; false leaves the frame transparent there (`start.backdrop: none`). */
     val backdrop: Boolean = true,
+    val statusBar: Scenario.StatusBar? = null,
 )

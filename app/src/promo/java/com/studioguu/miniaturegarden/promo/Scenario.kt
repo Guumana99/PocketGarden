@@ -1,5 +1,6 @@
 package com.studioguu.miniaturegarden.promo
 
+import com.studioguu.miniaturegarden.domain.model.LevelTable
 import com.studioguu.miniaturegarden.domain.model.GridCell
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -42,7 +43,12 @@ class Scenario(
         val tapMarker: Boolean,
         /** `backdrop: none`: no sky behind the garden, the frame transparent there (store art cut-outs). */
         val backdrop: String = "sky",
+        /** `status_bar:`: the game's top bar over the garden (coins, level, season and weather). */
+        val statusBar: StatusBar? = null,
     )
+
+    /** What the top bar shows at 0 s; every harvest recorded after it adds its coins and XP. */
+    class StatusBar(val coins: Long, val level: Int, val xp: Long, val phase: String)
 
     /** One line of the timeline: at [at] seconds, [action] with [args] (the value under its key). */
     class Cue(val at: Double, val action: String, val args: JsonElement) {
@@ -121,6 +127,11 @@ class Scenario(
                     ui = start.str("ui", "hidden"),
                     tapMarker = (start["tap_marker"] as? JsonPrimitive)?.booleanOrNull ?: true,
                     backdrop = start.str("backdrop", "sky"),
+                    statusBar = (start["status_bar"] as? JsonObject)?.let { bar ->
+                        fun number(key: String) = (bar[key] as? JsonPrimitive)?.content?.toLongOrNull()
+                        val level = (number("level") ?: 1L).toInt()
+                        StatusBar(number("coins") ?: 0L, level, number("xp") ?: LevelTable.xpForLevel(level), bar.str("phase", "early"))
+                    },
                 ),
                 camera = cameraOf(root["camera"]) ?: CameraMove(1.0, null, 0.0),
                 timeline = cues,
