@@ -20,7 +20,9 @@ This script:
         Stage 3 (#60) is the leaves with only the shoulder of the root showing, as a carrot
         stands in its bed; the whole root above the soil read as lying on the ground;
       - wheat: all three stages are a whole field filling the cell; they are laid out one tile wide
-        and stood on the middle of the field (atlas_overrides.json) instead of on a stem;
+        and stood on the middle of the field (atlas_overrides.json) instead of on a stem; the
+        seedlings' plants are set closer in depth (seat_seedlings) so that their feet stand in
+        the bed;
       - tulip (#58): stages 1 and 2, and stage 3 in six colours: red is plant_tulip_stage3, the
         others plant_tulip_stage3_<colour> (TULIP_COLOURS), all at the same size;
       - mint (#62): three stages and a withered one, as they came; a low herb;
@@ -916,6 +918,41 @@ def simple_stages(name: str, suffix: str) -> list[np.ndarray]:
     return [crop(load_cut(f"crop_{name}{suffix}{n}.png", **CUT.get(name, {}))) for n in (1, 2, 3)]
 
 
+#: Where the wheat seedlings' feet stand in plant_wheat_stage1.png after seat_seedlings (x, y in the
+#: picture's pixels), written by write() to tools/wheat_stage1_feet.json for the tests.
+WHEAT_FEET: list[tuple[float, float]] = []
+
+
+def seat_seedlings(rgba: np.ndarray, grow: int = 3) -> np.ndarray:
+    """The wheat's seedling field with its plants set closer in depth, so that their feet stand in
+    the bed (a diamond 2 wide to 1 deep). The picture lays them out deeper than that, and the far
+    rows' feet came out over the bed's edge. Each plant is one connected part of the picture grown
+    by [grow] px; it is moved straight down, never sideways, and is not resized or turned. The
+    front-most foot stays, and the others' distance above it is shrunk by
+    k = (half the span of the feet across) / (the span of the feet down). The back plants are laid
+    first, so the front ones overlap them as before. The empty rows left on top are cropped; the
+    feet are kept in WHEAT_FEET."""
+    alpha = rgba[:, :, 3] > ALPHA_MIN
+    plants = []
+    for part in components(dilate(alpha, grow)):
+        mine = part & alpha
+        ys, xs = np.nonzero(mine)
+        plants.append((mine, int(ys.max()), float(xs[ys == ys.max()].mean())))
+    front = max(p[1] for p in plants)
+    xs_all = [p[2] for p in plants]
+    k = ((max(xs_all) - min(xs_all)) / 2) / (front - min(p[1] for p in plants))
+    out = np.zeros_like(rgba)
+    feet = []
+    for mine, foot, foot_x in sorted(plants, key=lambda p: p[1]):
+        shift = int(round((front - foot) * (1 - k)))
+        ys, xs = np.nonzero(mine)
+        out[ys + shift, xs] = rgba[ys, xs]
+        feet.append((foot_x, foot + shift))
+    top = int(np.where((out[:, :, 3] > ALPHA_MIN).any(axis=1))[0].min())
+    WHEAT_FEET[:] = [(x, y - top) for x, y in feet]
+    return crop(out)
+
+
 def without_cast_shadow(rgba: np.ndarray, share: float = 0.5) -> np.ndarray:
     """[rgba] without the bluish shadow its stems cast on the white ground (the sunflower's, left as
     pale spikes at their feet), below the top [share] of the picture: nothing that grows is bluer
@@ -1012,6 +1049,8 @@ def prepare_crops() -> dict[str, tuple[np.ndarray, dict | None]]:
     out: dict[str, tuple[np.ndarray, dict | None]] = {}
     for crop_name, pictures in stages.items():
         sized = [to_size(p, s) for p, s in zip(pictures, STAGES[crop_name])]
+        if crop_name == "wheat":
+            sized[0] = seat_seedlings(sized[0])
         for n, picture in enumerate(sized, start=1):
             override = anchor_for(crop_name, picture, f"plant_{crop_name}_stage{n}")
             asset_id = f"plant_{crop_name}_stage{n}"
@@ -1302,6 +1341,9 @@ def write(crops, icons) -> None:
         print(f"{asset_id:28s} {rgba.shape[1]}x{rgba.shape[0]}  {override or ''}")
     lines = [f'  "{k}": {json.dumps(v)}' for k, v in overrides.items()]
     OVERRIDES.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+    if WHEAT_FEET:
+        feet = [[round(x, 1), y] for x, y in sorted(WHEAT_FEET, key=lambda f: (f[1], f[0]))]
+        (ROOT / "tools" / "wheat_stage1_feet.json").write_text(json.dumps(feet) + "\n", encoding="utf-8")
     for name, rgba in icons.items():
         Image.fromarray(rgba, "RGBA").save(ICONS / f"{name}.png", optimize=True)
         print(f"{name:28s} {ICON_SIZE}x{ICON_SIZE}")

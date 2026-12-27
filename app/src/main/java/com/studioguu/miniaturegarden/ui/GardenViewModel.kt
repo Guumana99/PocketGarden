@@ -54,6 +54,13 @@ import com.studioguu.miniaturegarden.domain.model.TutorialStep
 import com.studioguu.miniaturegarden.domain.model.UserProfile
 import com.studioguu.miniaturegarden.domain.model.VisitRule
 import com.studioguu.miniaturegarden.domain.model.GameDay
+import com.studioguu.miniaturegarden.ui.gift.DailyGiftView
+import com.studioguu.miniaturegarden.ui.gift.DailyGiftWindow
+import com.studioguu.miniaturegarden.domain.usecase.DailyGiftClaim
+import com.studioguu.miniaturegarden.domain.usecase.ClaimDailyGiftUseCase
+import com.studioguu.miniaturegarden.domain.repository.DailyGiftRepository
+import com.studioguu.miniaturegarden.domain.model.DailyGiftTable
+import com.studioguu.miniaturegarden.domain.model.DailyGiftCard
 import com.studioguu.miniaturegarden.domain.model.SeasonClock
 import com.studioguu.miniaturegarden.domain.model.SeasonPhase
 import com.studioguu.miniaturegarden.domain.model.NotificationAccess
@@ -114,6 +121,7 @@ import com.studioguu.miniaturegarden.ui.render.EdgeSnow
 import com.studioguu.miniaturegarden.ui.render.TileCoord
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlin.random.Random
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -181,6 +189,8 @@ class GardenViewModel @Inject constructor(
     private val grantReward: GrantRewardUseCase,
     private val rewardedAds: RewardedAdManager,
     rewardLimits: RewardLimitRepository,
+    private val dailyGifts: DailyGiftRepository,
+    private val claimDailyGift: ClaimDailyGiftUseCase,
 ) : ViewModel() {
 
     /** What stands in the garden as stored; null until it has been read. */
@@ -217,6 +227,66 @@ class GardenViewModel @Inject constructor(
 
     /** Ticks at the turn of every minute: for what changes with the time of day, or the day. */
     private val minutes: Flow<Unit> = everyMinute()
+
+    private val dailyGiftWindow = DailyGiftWindow(
+        cards = dailyGifts.card,
+        levels = profile.map { it?.playerLevel ?: 1 },
+        ticks = minutes,
+        today = { GameDay.of(clock.now()) },
+        claim = {
+            initJob.join()
+            actionMutex.withLock { claimDailyGift(GameDay.of(clock.now())) }
+        },
+    )
+
+    /**
+     * The day's gift as its window shows it, and whether the button carries its mark: looked at
+     * every minute, so that it comes back at 5 in the morning with the app left open. Null until read.
+     */
+    val dailyGift: StateFlow<DailyGiftView?> = dailyGiftWindow.view
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** "Receive": saved at once, and the window, if still open, then shows it coming. */
+    fun receiveDailyGift() {
+        viewModelScope.launch {
+            if (dailyGiftWindow.receive() == DailyGiftClaim.BagFull) audio.play(SoundEffect.ERROR)
+        }
+    }
+
+    fun closeDailyGift() = dailyGiftWindow.close()
+
+    fun dailyGiftStampLanded() = audio.play(SoundEffect.TAP)
+
+    fun dailyGiftCoins() = audio.play(SoundEffect.COIN)
+
+    /** A last day later than today (a clock put forward and back) is put right. */
+    private fun watchDailyGiftDay() {
+        viewModelScope.launch {
+            minutes.collect { dailyGifts.update { it.settled(GameDay.of(clock.now())) } }
+        }
+    }
+
+    /** Debug menu: today's gift can be had again. */
+    fun debugNextGiftDay() {
+        if (!BuildConfig.DEBUG) return
+        viewModelScope.launch {
+            val today = GameDay.of(clock.now())
+            // A full card gives way to a new one by itself.
+            dailyGifts.update { it.copy(lastDay = today - 1) }
+        }
+    }
+
+    /** Debug menu: six stamps on the card and today's gift to be had: the seventh day. */
+    fun debugSixStamps() {
+        if (!BuildConfig.DEBUG) return
+        viewModelScope.launch {
+            initJob.join()
+            val season = gardenRepository.getProgress()?.season ?: Season.SPRING
+            val stamps = ArrayList<String>()
+            repeat(DailyGiftTable.CARD_SIZE - 1) { stamps += DailyGiftTable.drawStamp(season, stamps, Random.Default) }
+            dailyGifts.update { DailyGiftCard(GameDay.of(clock.now()) - 1, stamps) }
+        }
+    }
 
     /** Which third of its season the garden is in ([SeasonPhase]), on the game's clock. */
     val seasonPhase: StateFlow<SeasonPhase> = combine(progress, minutes) { saved, _ ->
@@ -607,6 +677,7 @@ class GardenViewModel @Inject constructor(
         watchVisitors()
         watchSeasonForMusic()
         watchFirstPlayWeather()
+        watchDailyGiftDay()
         watchShowcaseWeather()
     }
 

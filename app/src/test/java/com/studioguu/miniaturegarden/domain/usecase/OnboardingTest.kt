@@ -37,7 +37,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private class FakePractice : PracticeMode {
+internal class FakePractice : PracticeMode {
     override val practising = MutableStateFlow(true)
     override fun enter() {
         practising.value = true
@@ -166,7 +166,7 @@ class OnboardingTest {
         val limits = FakeRewardLimits()
         assertTrue(limits.tryConsume(RewardType.BLESSED_RAIN, TODAY))
         assertTrue(limits.tryConsume(RewardType.COIN_BONUS, TODAY))
-        LeavePracticeUseCase(repo, FakePractice(), PlaceGiftUseCase(repo, GardenMap.DEFAULT), limits)(t0, TODAY)
+        LeavePracticeUseCase(repo, FakePractice(), PlaceGiftUseCase(repo, GardenMap.DEFAULT), limits, FakeDailyGifts())(t0, TODAY)
         assertTrue(limits.tryConsume(RewardType.BLESSED_RAIN, TODAY))
         // Only the rain: the coins are the day's as ever.
         assertEquals(1, limits.usedToday(RewardType.COIN_BONUS))
@@ -178,7 +178,7 @@ class OnboardingTest {
         val day = com.studioguu.miniaturegarden.domain.model.GameDay.of(t0, zone)
         repo.weatherDays[day] = WeatherType.RAINY
         repo.weatherDays[day + 1] = WeatherType.RAINY
-        val leave = LeavePracticeUseCase(repo, FakePractice(), PlaceGiftUseCase(repo, GardenMap.DEFAULT), FakeRewardLimits())
+        val leave = LeavePracticeUseCase(repo, FakePractice(), PlaceGiftUseCase(repo, GardenMap.DEFAULT), FakeRewardLimits(), FakeDailyGifts())
         leave.zone = zone
         leave(t0, TODAY)
         assertEquals(WeatherType.SUNNY, repo.weatherDays[day])
@@ -196,7 +196,7 @@ class OnboardingTest {
         repo.progress = repo.progress!!.copy(tutorialStep = TutorialStep.DONE)
         val limits = FakeRewardLimits()
         assertTrue(limits.tryConsume(RewardType.BLESSED_RAIN, TODAY))
-        LeavePracticeUseCase(repo, FakePractice(), PlaceGiftUseCase(repo, GardenMap.DEFAULT), limits)(t0, TODAY)
+        LeavePracticeUseCase(repo, FakePractice(), PlaceGiftUseCase(repo, GardenMap.DEFAULT), limits, FakeDailyGifts())(t0, TODAY)
         assertEquals(1, limits.usedToday(RewardType.BLESSED_RAIN))
         assertFalse(limits.tryConsume(RewardType.BLESSED_RAIN, TODAY))
     }
@@ -204,7 +204,7 @@ class OnboardingTest {
     @Test
     fun `leaving the practice garden the first time brings the closing board and the first gift`() = runBlocking {
         val practice = FakePractice()
-        val leave = LeavePracticeUseCase(repo, practice, PlaceGiftUseCase(repo, GardenMap.DEFAULT), FakeRewardLimits())
+        val leave = LeavePracticeUseCase(repo, practice, PlaceGiftUseCase(repo, GardenMap.DEFAULT), FakeRewardLimits(), FakeDailyGifts())
         val coins = repo.profile!!.coins
         assertEquals(TutorialStep.FINISHED, leave(t0, TODAY))
         assertFalse(practice.practising.value)

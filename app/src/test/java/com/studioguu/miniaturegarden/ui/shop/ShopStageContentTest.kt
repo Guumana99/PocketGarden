@@ -1,6 +1,14 @@
 package com.studioguu.miniaturegarden.ui.shop
 
 import android.app.Application
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -247,5 +255,43 @@ class ShopStageContentTest {
         open(visit)
         compose.onNodeWithText(text(R.string.shop_leave)).performClick()
         assertTrue(visit.left)
+    }
+
+    @Test
+    fun `a touch on the shop's bare parts does not reach the garden under it`() {
+        var gardenTaps = 0
+        val visit = Visit()
+        compose.setContent {
+            GardenTheme {
+                Box(Modifier.fillMaxSize()) {
+                    // The garden's own screen (the level readout and the like), laid under the shop.
+                    Box(Modifier.fillMaxSize().testTag("garden_under").clickable { gardenTaps++ })
+                    ShopStageContent(
+                        stage = visit.stage,
+                        shelves = emptyList(),
+                        coins = 0,
+                        season = Season.SPRING,
+                        inHand = null,
+                        message = null,
+                        bonusLabel = "bonus",
+                        bonusEnabled = false,
+                        onGoTo = {},
+                        onInspect = {},
+                        onPutBack = {},
+                        onBuy = {},
+                        onBonus = {},
+                        onLeave = { visit.left = true },
+                    )
+                }
+            }
+        }
+        // The strip beside "back to the garden", between it and the purse, at the top.
+        compose.onNodeWithTag(SHOP_STAGE_TAG).performTouchInput { click(Offset(width / 2f, 40f)) }
+        compose.waitForIdle()
+        assertEquals(0, gardenTaps)
+        // The shop's own buttons still work.
+        compose.onNodeWithText(text(R.string.shop_leave)).performClick()
+        assertTrue(visit.left)
+        assertEquals(0, gardenTaps)
     }
 }

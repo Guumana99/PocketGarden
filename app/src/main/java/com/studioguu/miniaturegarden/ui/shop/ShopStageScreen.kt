@@ -14,6 +14,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -428,7 +429,11 @@ fun ShopStageContent(
             modifier = modifier.fillMaxSize().testTag(SHOP_STAGE_TAG).onGloballyPositioned {
                 stageTop = it.positionInRoot().y
                 stageHeight = it.size.height.toFloat()
-            },
+            }
+                // FB1221: the shop is a stage of its own; a touch on its empty parts must not reach
+                // the garden laid under it (the level dialog opened from the bare strip beside
+                // "back to the garden"). The buttons, shelves and signboards above this take theirs first.
+                .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
         ) {
             // The room: each shop has its own walls. The new room fades in quickly over the old one,
             // which stays as it is until it is covered, so nothing behind the shop shows through.

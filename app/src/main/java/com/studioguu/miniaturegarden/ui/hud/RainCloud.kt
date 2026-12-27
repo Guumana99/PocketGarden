@@ -106,27 +106,46 @@ object RainCloudLook {
     val STREAKS = listOf(0.32f to 0.16f, 0.45f to 0.22f, 0.58f to 0.18f, 0.7f to 0.14f)
 
     private val WHITE = Color(0xFFF4F5F6)
-    private val GREY_BLUE = Color(0xFF7D93A8)
-    private val STREAK = Color(0xFF9CC3DE)
+
+    /** The rain cloud's two blues: dark enough to stand out against an evening's orange sky. */
+    private val READY_BLUE = Color(0xFF56718D)
+    private val PARCHED_BLUE = Color(0xFF425872)
+    private val STREAK = Color(0xFF4696D7)
+
+    /** The thin white edge round each streak and drop. */
+    val rainEdge: Color = Color.White.copy(alpha = 0.9f)
+
+    /** How much of a rain cloud it is at [rain] on the way from white to the ready one, 0 to 1. */
+    private fun cloudiness(rain: Float): Float = (rain / RainCloudState.READY.rain).coerceIn(0f, 1f)
 
     /** The cloud's colour at [rain], under the light of the time of day ([tint]). */
-    fun colourOf(rain: Float, tint: Color): Color =
-        lit(lerp(WHITE, GREY_BLUE, rain), tint, WHITE_LIGHT + (1f - WHITE_LIGHT) * rain.coerceAtMost(1f))
+    fun colourOf(rain: Float, tint: Color): Color {
+        val ready = RainCloudState.READY.rain
+        val own = if (rain <= ready) {
+            lerp(WHITE, READY_BLUE, cloudiness(rain))
+        } else {
+            lerp(READY_BLUE, PARCHED_BLUE, ((rain - ready) / (RainCloudState.PARCHED.rain - ready)).coerceIn(0f, 1f))
+        }
+        return lit(own, tint, WHITE_LIGHT + (RAIN_LIGHT - WHITE_LIGHT) * cloudiness(rain))
+    }
 
     /**
      * What sets it off from whatever lies behind it, being no bigger than a button now: a faint
-     * shadow round a white cloud, and a pale edge round a dark one, which gets lost in the night.
+     * shadow round a white cloud, and a clear white edge round a dark one.
      */
-    fun rimColour(rain: Float): Color = lerp(Color.Black.copy(alpha = 0.16f), Color.White.copy(alpha = 0.5f), rain.coerceAtMost(1f))
+    fun rimColour(rain: Float): Color = lerp(Color.Black.copy(alpha = 0.16f), Color.White.copy(alpha = 0.95f), cloudiness(rain))
 
-    /** The rain's colour, under the same light. */
-    fun rainColour(tint: Color): Color = lit(STREAK, tint)
+    /** The rain's colour, under a little of the same light. */
+    fun rainColour(tint: Color): Color = lit(STREAK, tint, RAIN_LIGHT)
 
-    /** How much of the scene's light a white cloud takes: not all, or at night it is lost in the sky. A rain cloud takes all of it, and stands out dark. */
+    /** How much of the scene's light a white cloud takes: not all, or at night it is lost in the sky. */
     private const val WHITE_LIGHT = 0.7f
 
+    /** A rain cloud and its rain take only a little, so that the evening's orange does not wash their blue into the sky. */
+    private const val RAIN_LIGHT = 0.25f
+
     /** The screen's buttons are not under the scene's light: the cloud, being a cloud, takes it itself. */
-    private fun lit(colour: Color, tint: Color, share: Float = WHITE_LIGHT): Color = lerp(colour, tint.copy(alpha = 1f), tint.alpha * share)
+    private fun lit(colour: Color, tint: Color, share: Float): Color = lerp(colour, tint.copy(alpha = 1f), tint.alpha * share)
 }
 
 /** The size of the picture, in sp like the emoji of the buttons round it, which it keeps up with. */
@@ -171,15 +190,22 @@ fun RainCloud(state: RainCloudState, tint: Color, onClick: () -> Unit, modifier:
             val centre = Offset(size.width / 2f, size.height * 0.42f + RainCloudLook.bobAt(millis) * RainCloudLook.BOB_DP.dp.toPx())
             val rainColour = RainCloudLook.rainColour(tint)
             val foot = centre.y + size.height * 0.2f
-            val thin = 1.dp.toPx()
+            val thin = STREAK_WIDTH.toPx()
+            val edge = RAIN_EDGE.toPx()
+            val white = RainCloudLook.rainEdge
+            // Each line over a wider white one, which edges it.
+            fun rainLine(from: Offset, to: Offset, width: Float, alpha: Float) {
+                drawLine(white.copy(alpha = white.alpha * alpha), from, to, width + 2 * edge, StrokeCap.Round)
+                drawLine(rainColour.copy(alpha = alpha), from, to, width, StrokeCap.Round)
+            }
             for ((across, length) in RainCloudLook.STREAKS) {
                 val x = size.width * across
-                drawLine(rainColour.copy(alpha = 0.6f * rain), Offset(x, foot), Offset(x - 2f, foot + size.height * length), thin, StrokeCap.Round)
+                rainLine(Offset(x, foot), Offset(x - 2f, foot + size.height * length), thin, 0.85f * rain)
             }
             for (drop in RainCloudLook.dropsAt(millis, rain)) {
                 val y = foot + size.height * (0.1f + 0.3f * drop.fall)
                 val x = size.width * drop.across
-                drawLine(rainColour.copy(alpha = drop.alpha), Offset(x, y), Offset(x - 1f, y + 2.5.dp.toPx()), thin * 1.3f, StrokeCap.Round)
+                rainLine(Offset(x, y), Offset(x - 1f, y + 2.5.dp.toPx()), thin * 1.3f, drop.alpha)
             }
             val radius = size.width * 0.29f
             drawCloud(centre, radius * 1.13f, RainCloudLook.rimColour(rain))
@@ -187,6 +213,9 @@ fun RainCloud(state: RainCloudState, tint: Color, onClick: () -> Unit, modifier:
         }
     }
 }
+
+private val STREAK_WIDTH = 1.5.dp
+private val RAIN_EDGE = 0.6.dp
 
 private const val CLOUD_CHANGE_MILLIS = 900
 

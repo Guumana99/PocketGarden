@@ -88,6 +88,8 @@ fun DebugMenuDialog(
     onBookAllRegistered: (Boolean) -> Unit = {},
     onAskForReview: () -> Unit = {},
     onSnowLying: () -> Unit = {},
+    onNextGiftDay: () -> Unit = {},
+    onSixStamps: () -> Unit = {},
     perchesShown: Boolean = false,
     onPerchesShown: (Boolean) -> Unit = {},
     audio: AudioManager? = null,
@@ -143,6 +145,12 @@ fun DebugMenuDialog(
                     Text(stringResource(R.string.debug_ask_review))
                 }
                 Text(stringResource(R.string.debug_ask_review_hint), fontSize = 12.sp)
+                FilledTonalButton(onClick = onNextGiftDay) {
+                    Text(stringResource(R.string.debug_next_gift_day))
+                }
+                FilledTonalButton(onClick = onSixStamps) {
+                    Text(stringResource(R.string.debug_six_stamps))
+                }
                 // At the end, so that the buttons above keep their places.
                 if (audio != null) AudioTuningSection(audio)
             }

@@ -9,7 +9,6 @@ import com.studioguu.miniaturegarden.domain.model.GardenMapSource
 import com.studioguu.miniaturegarden.domain.model.Gift
 import com.studioguu.miniaturegarden.domain.model.GridCell
 import com.studioguu.miniaturegarden.domain.model.GridObject
-import com.studioguu.miniaturegarden.domain.model.InventorySlot
 import com.studioguu.miniaturegarden.domain.model.PlacementCheck
 import com.studioguu.miniaturegarden.domain.model.PlacementKind
 import com.studioguu.miniaturegarden.domain.model.PlantStatus
@@ -19,7 +18,8 @@ import com.studioguu.miniaturegarden.domain.model.Soil
 import com.studioguu.miniaturegarden.domain.model.TutorialGuide
 import com.studioguu.miniaturegarden.domain.model.TutorialStep
 import com.studioguu.miniaturegarden.domain.model.WeatherType
-import com.studioguu.miniaturegarden.domain.model.nextAcquisition
+import com.studioguu.miniaturegarden.domain.model.adding
+import com.studioguu.miniaturegarden.domain.repository.DailyGiftRepository
 import com.studioguu.miniaturegarden.domain.repository.GardenRepository
 import com.studioguu.miniaturegarden.domain.repository.PracticeMode
 import com.studioguu.miniaturegarden.domain.repository.RewardLimitRepository
@@ -80,18 +80,9 @@ class OpenGiftUseCase @Inject constructor(
         val profile = gardenRepository.getUserProfile() ?: return@runInTransaction ActionResult.NOT_FOUND
         val gift = Gift.inside(box)
 
-        val slots = gardenRepository.getInventory().filter { it.slotIndex < profile.inventoryCapacity }.toMutableList()
+        var slots = gardenRepository.getInventory().filter { it.slotIndex < profile.inventoryCapacity }
         for (item in gift.items) {
-            var left = item.amount
-            while (left > 0) {
-                val index = slots.indexOfFirst { !it.isEmpty && it.itemId == item.itemId && it.amount < InventorySlot.MAX_STACK }
-                    .takeIf { it >= 0 } ?: slots.indexOfFirst { it.isEmpty }
-                if (index < 0) return@runInTransaction ActionResult.INVENTORY_FULL
-                val slot = slots[index]
-                val taken = minOf(left, InventorySlot.MAX_STACK - slot.amount)
-                slots[index] = InventorySlot(slot.slotIndex, item.itemId, slot.amount + taken, slots.nextAcquisition())
-                left -= taken
-            }
+            slots = slots.adding(item.itemId, item.amount) ?: return@runInTransaction ActionResult.INVENTORY_FULL
         }
         gardenRepository.deleteGridObject(box.instanceId)
         gardenRepository.upsertInventorySlots(slots)
@@ -135,6 +126,7 @@ class LeavePracticeUseCase @Inject constructor(
     private val practice: PracticeMode,
     private val placeGift: PlaceGiftUseCase,
     private val rewardLimits: RewardLimitRepository,
+    private val dailyGifts: DailyGiftRepository,
 ) {
     /** The clock's zone, for the game day the first steps end on. */
     var zone: ZoneId = ZoneId.systemDefault()
@@ -147,6 +139,8 @@ class LeavePracticeUseCase @Inject constructor(
         if (!saved.tutorialStep.isGuiding) return saved.tutorialStep
         rewardLimits.giveBack(RewardType.BLESSED_RAIN, today)
         placeGift(Gift.FIRST, now)
+        // The first gift is today's: the day's gifts start tomorrow. The card is left as it is.
+        dailyGifts.update { it.copy(lastDay = GameDay.of(now, zone)) }
         // The first day of the garden's own is fine too (#fb-1113 12): sunny through the steps, then
         // rain the moment they are over would wash out the first free play.
         gardenRepository.pinWeatherDay(GameDay.of(now, zone), WeatherType.SUNNY)

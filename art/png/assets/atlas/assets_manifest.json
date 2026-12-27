@@ -9,13 +9,13 @@
     },
     {
       "file": "crops_1.png",
-      "width": 2022,
-      "height": 2042
+      "width": 1953,
+      "height": 2041
     },
     {
       "file": "crops_2.png",
-      "width": 2043,
-      "height": 1228
+      "width": 2013,
+      "height": 1378
     },
     {
       "file": "world_0.png",
@@ -237,8 +237,8 @@
       "height": 195,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1315,
-      "atlasY": 630
+      "atlasX": 1788,
+      "atlasY": 620
     },
     {
       "assetId": "plant_carrot_stage2",
@@ -259,7 +259,7 @@
       "height": 368,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 1273,
+      "atlasX": 800,
       "atlasY": 2
     },
     {
@@ -271,7 +271,7 @@
       "isFlippedAllowed": true,
       "page": 1,
       "atlasX": 637,
-      "atlasY": 1795
+      "atlasY": 1794
     },
     {
       "assetId": "plant_corn_stage1",
@@ -281,8 +281,8 @@
       "height": 184,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1540,
-      "atlasY": 630
+      "atlasX": 2,
+      "atlasY": 896
     },
     {
       "assetId": "plant_corn_stage2",
@@ -292,7 +292,7 @@
       "height": 358,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 879,
+      "atlasX": 475,
       "atlasY": 388
     },
     {
@@ -325,8 +325,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 620,
-      "atlasY": 906
+      "atlasX": 1055,
+      "atlasY": 896
     },
     {
       "assetId": "plant_cosmos_stage2",
@@ -336,7 +336,7 @@
       "height": 328,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 1111,
+      "atlasX": 734,
       "atlasY": 1118
     },
     {
@@ -370,7 +370,7 @@
       "isFlippedAllowed": true,
       "page": 1,
       "atlasX": 439,
-      "atlasY": 1795
+      "atlasY": 1794
     },
     {
       "assetId": "plant_daikon_stage2",
@@ -402,7 +402,7 @@
       "height": 356,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 730,
+      "atlasX": 362,
       "atlasY": 758
     },
     {
@@ -413,8 +413,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 732,
-      "atlasY": 906
+      "atlasX": 1167,
+      "atlasY": 896
     },
     {
       "assetId": "plant_eggplant_stage2",
@@ -424,7 +424,7 @@
       "height": 297,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 225,
+      "atlasX": 2,
       "atlasY": 321
     },
     {
@@ -446,7 +446,7 @@
       "height": 358,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 1131,
+      "atlasX": 727,
       "atlasY": 388
     },
     {
@@ -457,8 +457,8 @@
       "height": 144,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 613,
-      "atlasY": 1072
+      "atlasX": 1157,
+      "atlasY": 1082
     },
     {
       "assetId": "plant_habotan_stage2",
@@ -469,7 +469,7 @@
       "isFlippedAllowed": true,
       "page": 1,
       "atlasX": 1356,
-      "atlasY": 1795
+      "atlasY": 1794
     },
     {
       "assetId": "plant_habotan_stage3",
@@ -480,7 +480,7 @@
       "isFlippedAllowed": true,
       "page": 2,
       "atlasX": 2,
-      "atlasY": 630
+      "atlasY": 620
     },
     {
       "assetId": "plant_habotan_withered",
@@ -490,7 +490,7 @@
       "height": 275,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1711,
+      "atlasX": 1488,
       "atlasY": 321
     },
     {
@@ -501,8 +501,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 889,
-      "atlasY": 906
+      "atlasX": 1324,
+      "atlasY": 896
     },
     {
       "assetId": "plant_hakusai_stage2",
@@ -523,7 +523,7 @@
       "height": 356,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 1287,
+      "atlasX": 919,
       "atlasY": 758
     },
     {
@@ -534,7 +534,7 @@
       "height": 355,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 379,
+      "atlasX": 2,
       "atlasY": 1118
     },
     {
@@ -545,8 +545,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1040,
-      "atlasY": 906
+      "atlasX": 1475,
+      "atlasY": 896
     },
     {
       "assetId": "plant_kabu_stage2",
@@ -567,7 +567,7 @@
       "height": 317,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 1558,
+      "atlasX": 1181,
       "atlasY": 1118
     },
     {
@@ -578,8 +578,8 @@
       "height": 317,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 2,
-      "atlasY": 1476
+      "atlasX": 1459,
+      "atlasY": 1118
     },
     {
       "assetId": "plant_lavender_stage1",
@@ -601,7 +601,7 @@
       "isFlippedAllowed": true,
       "page": 1,
       "atlasX": 926,
-      "atlasY": 1795
+      "atlasY": 1794
     },
     {
       "assetId": "plant_lavender_stage3",
@@ -611,7 +611,7 @@
       "height": 287,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 814,
+      "atlasX": 591,
       "atlasY": 321
     },
     {
@@ -622,7 +622,7 @@
       "height": 287,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1103,
+      "atlasX": 880,
       "atlasY": 321
     },
     {
@@ -633,8 +633,8 @@
       "height": 164,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 2,
-      "atlasY": 906
+      "atlasX": 437,
+      "atlasY": 896
     },
     {
       "assetId": "plant_mint_stage2",
@@ -645,7 +645,7 @@
       "isFlippedAllowed": true,
       "page": 1,
       "atlasX": 1126,
-      "atlasY": 1795
+      "atlasY": 1794
     },
     {
       "assetId": "plant_mint_stage3",
@@ -655,8 +655,8 @@
       "height": 317,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 219,
-      "atlasY": 1476
+      "atlasX": 1676,
+      "atlasY": 1118
     },
     {
       "assetId": "plant_mint_withered",
@@ -666,8 +666,8 @@
       "height": 317,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 454,
-      "atlasY": 1476
+      "atlasX": 2,
+      "atlasY": 1475
     },
     {
       "assetId": "plant_nanohana_stage1",
@@ -677,8 +677,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1280,
-      "atlasY": 906
+      "atlasX": 1715,
+      "atlasY": 896
     },
     {
       "assetId": "plant_nanohana_stage2",
@@ -688,8 +688,8 @@
       "height": 262,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 311,
-      "atlasY": 630
+      "atlasX": 784,
+      "atlasY": 620
     },
     {
       "assetId": "plant_nanohana_stage3",
@@ -721,7 +721,7 @@
       "height": 343,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 770,
+      "atlasX": 393,
       "atlasY": 1118
     },
     {
@@ -765,8 +765,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1453,
-      "atlasY": 906
+      "atlasX": 2,
+      "atlasY": 1082
     },
     {
       "assetId": "plant_poinsettia_stage2",
@@ -776,7 +776,7 @@
       "height": 282,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1308,
+      "atlasX": 1085,
       "atlasY": 321
     },
     {
@@ -787,7 +787,7 @@
       "height": 358,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 1402,
+      "atlasX": 998,
       "atlasY": 388
     },
     {
@@ -798,8 +798,8 @@
       "height": 358,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 2,
-      "atlasY": 758
+      "atlasX": 1434,
+      "atlasY": 388
     },
     {
       "assetId": "plant_rose_stage1",
@@ -809,7 +809,7 @@
       "height": 324,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 1302,
+      "atlasX": 925,
       "atlasY": 1118
     },
     {
@@ -831,8 +831,8 @@
       "height": 356,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 2,
-      "atlasY": 1118
+      "atlasX": 1310,
+      "atlasY": 758
     },
     {
       "assetId": "plant_rose_stage4",
@@ -853,8 +853,8 @@
       "height": 126,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1828,
-      "atlasY": 1072
+      "atlasX": 532,
+      "atlasY": 1238
     },
     {
       "assetId": "plant_satsumaimo_stage1",
@@ -864,8 +864,8 @@
       "height": 144,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 783,
-      "atlasY": 1072
+      "atlasX": 1327,
+      "atlasY": 1082
     },
     {
       "assetId": "plant_satsumaimo_stage2",
@@ -875,8 +875,8 @@
       "height": 164,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 154,
-      "atlasY": 906
+      "atlasX": 589,
+      "atlasY": 896
     },
     {
       "assetId": "plant_satsumaimo_stage3",
@@ -886,8 +886,8 @@
       "height": 256,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 595,
-      "atlasY": 630
+      "atlasX": 1068,
+      "atlasY": 620
     },
     {
       "assetId": "plant_satsumaimo_withered",
@@ -898,7 +898,7 @@
       "isFlippedAllowed": true,
       "page": 1,
       "atlasX": 1593,
-      "atlasY": 1795
+      "atlasY": 1794
     },
     {
       "assetId": "plant_shiitake_stage1",
@@ -908,8 +908,8 @@
       "height": 127,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1564,
-      "atlasY": 1072
+      "atlasX": 268,
+      "atlasY": 1238
     },
     {
       "assetId": "plant_shiitake_stage2",
@@ -919,8 +919,8 @@
       "height": 146,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 349,
-      "atlasY": 1072
+      "atlasX": 893,
+      "atlasY": 1082
     },
     {
       "assetId": "plant_shiitake_stage3",
@@ -930,8 +930,8 @@
       "height": 139,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1035,
-      "atlasY": 1072
+      "atlasX": 1579,
+      "atlasY": 1082
     },
     {
       "assetId": "plant_shiitake_withered",
@@ -941,8 +941,8 @@
       "height": 138,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1298,
-      "atlasY": 1072
+      "atlasX": 2,
+      "atlasY": 1238
     },
     {
       "assetId": "plant_snowdrop_stage1",
@@ -952,8 +952,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1626,
-      "atlasY": 906
+      "atlasX": 175,
+      "atlasY": 1082
     },
     {
       "assetId": "plant_snowdrop_stage2",
@@ -974,8 +974,8 @@
       "height": 317,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 701,
-      "atlasY": 1476
+      "atlasX": 249,
+      "atlasY": 1475
     },
     {
       "assetId": "plant_snowdrop_withered",
@@ -985,8 +985,8 @@
       "height": 317,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 979,
-      "atlasY": 1476
+      "atlasX": 527,
+      "atlasY": 1475
     },
     {
       "assetId": "plant_strawberry_stage1",
@@ -996,8 +996,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1765,
-      "atlasY": 906
+      "atlasX": 314,
+      "atlasY": 1082
     },
     {
       "assetId": "plant_strawberry_stage2",
@@ -1018,7 +1018,7 @@
       "height": 297,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 577,
+      "atlasX": 354,
       "atlasY": 321
     },
     {
@@ -1040,8 +1040,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1896,
-      "atlasY": 906
+      "atlasX": 445,
+      "atlasY": 1082
     },
     {
       "assetId": "plant_suisen_stage2",
@@ -1061,9 +1061,9 @@
       "width": 213,
       "height": 307,
       "isFlippedAllowed": true,
-      "page": 1,
-      "atlasX": 1807,
-      "atlasY": 1476
+      "page": 2,
+      "atlasX": 944,
+      "atlasY": 2
     },
     {
       "assetId": "plant_suisen_stage3_orange",
@@ -1073,7 +1073,7 @@
       "height": 307,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1448,
+      "atlasX": 1159,
       "atlasY": 2
     },
     {
@@ -1084,7 +1084,7 @@
       "height": 307,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1663,
+      "atlasX": 1374,
       "atlasY": 2
     },
     {
@@ -1095,8 +1095,8 @@
       "height": 307,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 2,
-      "atlasY": 321
+      "atlasX": 1589,
+      "atlasY": 2
     },
     {
       "assetId": "plant_sunflower_stage1",
@@ -1106,8 +1106,8 @@
       "height": 164,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 443,
-      "atlasY": 906
+      "atlasX": 878,
+      "atlasY": 896
     },
     {
       "assetId": "plant_sunflower_stage2",
@@ -1117,7 +1117,7 @@
       "height": 358,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 370,
+      "atlasX": 2,
       "atlasY": 758
     },
     {
@@ -1139,8 +1139,8 @@
       "height": 368,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 2,
-      "atlasY": 388
+      "atlasX": 1200,
+      "atlasY": 2
     },
     {
       "assetId": "plant_tomato_stage1",
@@ -1150,8 +1150,8 @@
       "height": 174,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1831,
-      "atlasY": 630
+      "atlasX": 293,
+      "atlasY": 896
     },
     {
       "assetId": "plant_tomato_stage2",
@@ -1194,8 +1194,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 2,
-      "atlasY": 1072
+      "atlasX": 546,
+      "atlasY": 1082
     },
     {
       "assetId": "plant_tulip_stage2",
@@ -1216,8 +1216,8 @@
       "height": 317,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 1303,
-      "atlasY": 1476
+      "atlasX": 851,
+      "atlasY": 1475
     },
     {
       "assetId": "plant_tulip_stage3_blue",
@@ -1227,8 +1227,8 @@
       "height": 317,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 1555,
-      "atlasY": 1476
+      "atlasX": 1103,
+      "atlasY": 1475
     },
     {
       "assetId": "plant_tulip_stage3_pink",
@@ -1237,9 +1237,9 @@
       "width": 250,
       "height": 317,
       "isFlippedAllowed": true,
-      "page": 2,
-      "atlasX": 2,
-      "atlasY": 2
+      "page": 1,
+      "atlasX": 1355,
+      "atlasY": 1475
     },
     {
       "assetId": "plant_tulip_stage3_purple",
@@ -1248,9 +1248,9 @@
       "width": 250,
       "height": 317,
       "isFlippedAllowed": true,
-      "page": 2,
-      "atlasX": 254,
-      "atlasY": 2
+      "page": 1,
+      "atlasX": 1607,
+      "atlasY": 1475
     },
     {
       "assetId": "plant_tulip_stage3_white",
@@ -1260,7 +1260,7 @@
       "height": 317,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 506,
+      "atlasX": 2,
       "atlasY": 2
     },
     {
@@ -1271,7 +1271,7 @@
       "height": 317,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 758,
+      "atlasX": 254,
       "atlasY": 2
     },
     {
@@ -1282,8 +1282,8 @@
       "height": 154,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 123,
-      "atlasY": 1072
+      "atlasX": 667,
+      "atlasY": 1082
     },
     {
       "assetId": "plant_watermelon_stage2",
@@ -1293,8 +1293,8 @@
       "height": 253,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 955,
-      "atlasY": 630
+      "atlasX": 1428,
+      "atlasY": 620
     },
     {
       "assetId": "plant_watermelon_stage3",
@@ -1304,7 +1304,7 @@
       "height": 309,
       "isFlippedAllowed": true,
       "page": 2,
-      "atlasX": 1011,
+      "atlasX": 507,
       "atlasY": 2
     },
     {
@@ -1316,18 +1316,18 @@
       "isFlippedAllowed": true,
       "page": 1,
       "atlasX": 2,
-      "atlasY": 1795
+      "atlasY": 1794
     },
     {
       "assetId": "plant_wheat_stage1",
       "anchorX": 0.5,
-      "anchorY": 0.6829,
+      "anchorY": 0.5584,
       "width": 471,
-      "height": 373,
+      "height": 268,
       "isFlippedAllowed": true,
-      "page": 1,
-      "atlasX": 800,
-      "atlasY": 2
+      "page": 2,
+      "atlasX": 311,
+      "atlasY": 620
     },
     {
       "assetId": "plant_wheat_stage2",
@@ -1348,7 +1348,7 @@
       "height": 368,
       "isFlippedAllowed": true,
       "page": 1,
-      "atlasX": 406,
+      "atlasX": 2,
       "atlasY": 388
     },
     {

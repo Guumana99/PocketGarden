@@ -229,7 +229,7 @@ python tools/webp_art.py --check   # 何も書かずに確かめるだけ
 | ファイル | 状態 |
 |---|---|
 | `crop_hakusai_*` `crop_nanohana_*` `icon_hakusai.png` `icon_nanohana.png` `deco_weathervane.png` | 白菜・菜の花・風見鶏（#87、Recraft、白背景 1024×1024） |
-| `app_icon_frame.png` `app_icon_bg_sky.png` | アプリのアイコンの箱庭と空（#87、Recraft） |
+| `app_icon_frame_tulip.png` `app_icon_bg_sky.png` | アプリのアイコンのチューリップの庭と空（Recraft。前の箱庭 `app_icon_frame.png` は戻す用に残す） |
 | `crop_cosmos_stage1.png` | コスモス段階 1（#87 で差し替え）。淡いので `deepened` で段階 2 の葉の色に寄せ、半透明の筋を濃くする |
 | `item_fence_wood.png` | **#85 から未使用（保管）**。正面向きのパーツ集。#84 まで柵・支柱・横木を切り出していた |
 | `struct_fence_wood.png` `struct_fence_white.png` `struct_fence_bamboo.png` `struct_edging_brick.png` | 柵 3 種と縁石（#85、Recraft、白背景 1024×1024）。1 区画を正面から見た絵。`tools/prepare_fence_art.py` で切り出す |
@@ -252,6 +252,8 @@ python tools/webp_art.py --check   # 何も書かずに確かめるだけ
 ## 加工の手順
 
 Python 3.12（Pillow、numpy）。パスは `AI_WORKFLOW.md` を参照。
+
+- アトラスを作り直すときは Pillow 12.1.0 を使う（13.0.0 では縮小の計算が変わり、縦長の絵 6 点の画素がわずかに変わる）。
 
 ```bash
 # スプライトをアトラスに詰め直す（この引数の組み合わせを変えないこと）
@@ -321,9 +323,9 @@ python tools/prepare_fence_art.py --preview <確認用フォルダ>
 python tools/prepare_app_icon.py --preview <確認用.png>
 ```
 
-- 原画 `app_icon_frame.png` を切り抜いて前景、`app_icon_bg_sky.png` の下寄り 68% を背景にする（丘が見える範囲に入るように）。絵全体（蝶・ひまわり・箱の角まで）の縦横の中心をキャンバスの中心に置き、中心からいちばん遠い点が直径 66dp の円に収まる大きさにする（`SAFE_DIAMETER`。箱の横幅は約 66dp、11/1 の FB。それまでは 72dp で円に切られていた）。モノクロと 512×512 は同じ前景から作るので位置も大きさも同じ。
+- 原画 `app_icon_frame_tulip.png`（12/22 の 1.0.1 から。それまでは `app_icon_frame.png`）を切り抜いて前景、`app_icon_bg_sky.png` の下寄り 68% を背景にする（丘が見える範囲に入るように）。絵全体の縦横の中心をキャンバスの中心に置き（縦は 1.5% ほど上へ寄せる、`FRAME_LIFT`）、中心からいちばん遠い点が直径 66dp の円に収まる大きさにする（`SAFE_DIAMETER`。箱の左右の角が欠けないため）。モノクロは同じ前景から作るので位置も大きさも同じ（512×512 のストア画像は 12/22 から書き出さない。Play Console で差し替え済み）。
 - 切り抜き：外周につながる白に加え、葉の間に閉じた真っ白（24 画素以上）も抜き、縁は白の混ざりを戻す。
-- モノクロ（テーマアイコン、Android 13 以上）は箱庭全体の輪郭だけの形。濃淡で分けると細部がつぶれた。
+- モノクロ（テーマアイコン、Android 13 以上）は家と箱の縁を塗り、縁の内側（畝）を抜いた形（`MONO_RIM` `MONO_HOUSE_BASE`）。濃淡で分けると細部がつぶれた。
 - `mipmap-anydpi-v26` がアダプティブ。minSdk は 26 なので旧形式の PNG は普通は使われないが、対応しないランチャーのために置く。`--preview` は円・角丸・しずく形で切った一覧を出す。
 
 ### 受け取った地面・建物の絵を入れるとき（#40）
