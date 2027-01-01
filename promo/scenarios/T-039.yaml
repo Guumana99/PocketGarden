@@ -1,0 +1,36 @@
+id: T-039
+name: snow_evening
+title: 雪の庭、夕方から夜へ
+fps: 30
+seed: 139
+hook_from_end: 0
+start: { garden: new_game, season: winter, time_of_day: 17.4, weather: snowy, ui: hidden, tap_marker: false }
+# T-035 と同じ型。始めは葉ぼたんの花壇。夜は生き物が来ないので出さない
+setup:
+  - { place: { item: ground_grass, area: [0,0,10,1] } }
+  - { place: { item: ground_grass, area: [0,2,3,4] } }
+  - { place: { item: ground_grass, area: [7,2,10,4] } }
+  - { place: { item: ground_grass, cells: [[0,5],[1,5],[2,5],[3,5],[4,5],[6,5],[7,5],[8,5],[9,5],[10,5]] } }
+  - { place: { item: ground_grass, area: [0,6,2,8] } }
+  - { place: { item: ground_grass, area: [8,6,10,8] } }
+  - { place: { item: ground_grass, cells: [[0,9],[1,9],[2,9],[3,9],[4,9],[6,9],[7,9],[8,9],[9,9],[10,9]] } }
+  - { place: { item: ground_grass, area: [0,10,10,10] } }
+  - { place: { item: struct_cottage, at: [4,2] } }
+  - { place: { item: floor_cobblestone, cells: [[5,5],[5,6],[5,7],[5,8],[5,9]] } }
+  - { plant: { crop: habotan, area: [3,6,4,8] } }
+  - { plant: { crop: habotan, area: [6,6,7,8] } }
+  - { grow: { area: [3,6,7,8], to_stage: 3 } }
+  - { place: { item: struct_fence, cells: [[2,9],[3,9],[4,9],[6,9],[7,9],[8,9]] } }
+  - { place: { item: deco_lantern, cells: [[4,5],[6,5]] } }
+camera: { zoom: max, center: [3.8,7.0,0.2] }
+timeline:
+  # 0.0〜3.0：花壇の寄り（少しだけ動く）
+  - { at: 0.0,  camera: { zoom: 8.6, center: [4.2,6.8,0.25], over: 3.0 } }
+  # 3.0〜10.0：花壇から家へ。夕方から夜へ
+  - { at: 3.0,  camera: { zoom: 4.8, center: [5.5,4.7,0.7], over: 6.5 } }
+  - { at: 3.0,  time_of_day: { to: 18.6, over: 7.0 } }
+  # 10.0〜15.5：夜の引き
+  - { at: 10.0, camera: { zoom: 3.4, center: [6.1,4.7,0.5], over: 5.5 } }
+  - { at: 15.5, end: true }
+bgm: パステルハウス.mp3
+bgm_start: 4.0

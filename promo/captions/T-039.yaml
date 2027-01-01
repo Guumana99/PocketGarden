@@ -1,0 +1,6 @@
+bgm: パステルハウス.mp3
+bgm_start: 4.0
+captions:
+  - { from: 0.0,  to: 2.9,  text: "雪の日の夕方" }
+  - { from: 3.2,  to: 9.8,  text: "窓に、ぽっと\n明かりがつく" }
+  - { from: 10.2, to: 15.5, text: "今夜はどんな\n一日でしたか？" }
