@@ -1,0 +1,17 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+# 見せ場：雪の柵のそばに、ことりが降りてくる（台本の hook_scene。3 秒）
+hook:
+  from: 0.0
+  seconds: 3.0
+  text: "柵を3つ置くと\nことりが来ます"
+  label: false
+  text_top: 0.13
+  rewind: 0
+# ことりは小さいので、降りた所から拡大する（止まる所は絵の x≈620〜920, y≈730）
+punch:
+  - { from: 7.6, to: 12.5, at: [760, 730], scale: 1.5, ramp: 0.8, ramp_out: 0 }
+captions:
+  - { from: 0.2, to: 4.9,  text: "①柵を3つ\nならべる" }
+  - { from: 5.1, to: 9.4,  text: "②待っていると…" }
+  - { from: 9.6, to: 12.5, text: "ベンチや井戸でも\n来てくれます" }

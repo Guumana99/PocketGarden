@@ -1,0 +1,6 @@
+bgm: Cat_life.mp3
+bgm_start: 0.3
+captions:
+  - { from: 0.0,  to: 4.8,  text: "冬の花で、いちばん\n高く売れるのは？" }
+  - { from: 5.2,  to: 9.8,  text: "葉ぼたん\n1つ200コイン" }
+  - { from: 10.2, to: 15.5, text: "水仙は120。\n冬は花が稼ぎどき" }

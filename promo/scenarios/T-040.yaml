@@ -1,0 +1,35 @@
+id: T-040
+name: winter_best_price
+title: 冬の花で、いちばん高く売れるのは？（葉ぼたん200・水仙120）
+fps: 30
+seed: 140
+hook_from_end: 0
+start: { garden: new_game, season: winter, time_of_day: day, weather: snowy, ui: hidden, tap_marker: true, status_bar: { coins: 0, level: 16, xp: 70000, phase: mid } }
+# 収穫のコインはゲームの値：葉ぼたん 200×14 ＝ 2,800、水仙 120×10 ＝ 1,200、合計 4,000。一度きりなので株は消える
+# 経験値 72×14＋46×10 ＝ 1,468（71,468。Lv.17 は 77,280 なのでレベルは変わらない）
+setup:
+  - { place: { item: ground_grass, area: [0,0,10,1] } }
+  - { place: { item: ground_grass, area: [0,2,1,10] } }
+  - { place: { item: ground_grass, area: [9,2,10,10] } }
+  - { place: { item: ground_grass, area: [2,4,8,4] } }
+  - { place: { item: ground_grass, area: [2,7,8,9] } }
+  - { place: { item: ground_grass, cells: [[2,5],[8,5],[2,6],[8,6]] } }
+  - { place: { item: ground_grass, area: [2,10,8,10] } }
+  - { plant: { crop: habotan, area: [2,2,8,3] } }
+  - { plant: { crop: suisen, cells: [[3,5],[4,5],[5,5],[6,5],[7,5],[3,6],[4,6],[5,6],[6,6],[7,6]], colours: [yellow, white, orange] } }
+  - { grow: { area: [2,2,8,9], to_stage: 3 } }
+  - { place: { item: struct_fence, cells: [[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1]] } }
+camera: { zoom: 6.0, center: [4.0,3.0,0.2] }
+timeline:
+  # 0.0〜10.0：葉ぼたんの列を端から（後ろの列 → 手前の列）
+  - { at: 0.0,  camera: { zoom: 6.0, center: [6.0,3.0,0.2], over: 4.8 } }
+  - { at: 0.1,  harvest: { cells: [[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2]], over: 4.6 } }
+  - { at: 4.9,  camera: { zoom: 5.4, center: [5.4,3.6,0.2], over: 0.8 } }
+  - { at: 5.2,  harvest: { cells: [[8,3],[7,3],[6,3],[5,3],[4,3],[3,3],[2,3]], over: 4.4 } }
+  # 10.0〜15.5：水仙を収穫して、空いた花壇の引き
+  - { at: 9.7,  camera: { zoom: 5.0, center: [5.0,5.2,0.2], over: 0.8 } }
+  - { at: 10.2, harvest: { cells: [[3,5],[4,5],[5,5],[6,5],[7,5],[3,6],[4,6],[5,6],[6,6],[7,6]], over: 2.6 } }
+  - { at: 13.0, camera: { zoom: 3.4, center: [5.0,4.2,0.2], over: 1.4 } }
+  - { at: 15.5, end: true }
+bgm: Cat_life.mp3
+bgm_start: 0.3
